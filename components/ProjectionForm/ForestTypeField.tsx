@@ -79,7 +79,10 @@ function ForestTypeField({ isTransition = false, ...props }: FtfProps) {
             <InfoButton
               circle={false}
               className="h-8 w-8 rounded bg-primary-500 text-white hover:bg-primary-200 hover:text-white"
-              onClick={() => setForestTypeDescription(opt.value)}
+              onClick={(event) => {
+                event.stopPropagation();
+                setForestTypeDescription(opt.value);
+              }}
             />
             {opt.label}
           </div>

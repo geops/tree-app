@@ -34,7 +34,7 @@ function ForestTypeDescription() {
 
   return showForestTypeDescription ? (
     <>
-      {activeProfile === "ag" && <AgForestTypeDescription />}
+      {activeProfile === "ag" && <AgForestTypeDescription code={code} />}
       {activeProfile === "ch" && <ChForestTypesDescription code={code} />}
       {activeProfile === "lu" && <LuForestTypeDescription code={code} />}
       {activeProfile === "bl" && <BlForestTypeDescription code={code} />}
