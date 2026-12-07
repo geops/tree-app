@@ -37,7 +37,9 @@ Forest type data from any of the canton datasets can be excluded by commenting o
 New data (e.g. for a new canton) is provided in the [Seafile-Sharepoint](https://data.int.geops.com/lib/7eb78755-e8bf-46fc-ba1d-3c4d104a6cad/file/045_BaTool/Standortskarten) and may need to be adjusted in QGIS. Once ready the folder containing the files needs to be extracted into [lib/sata/spatial](https://github.com/geops/tree-app/tree/master/lib/data/spatial) folder (the import script does this automatically, but to avoid issues with read/write access we recommentd to extract and import manually). Then add the folder name in the [.gitignore](https://github.com/geops/tree-app/blob/master/lib/.gitignore) file.
 
 ## Adding/Updating static PDFs (tree types, Solothurn forest types, etc.)
+
 Some Tree-App content is provided via PDFs, which are uploaded to vercel and handled in tree-app by the service worker for offline mode. When the PDFs need to be updated follow these steps:
+
 - Ensure there is a `.vercel` folder in the folder you want to upload (update), containing a `.project.json` with `{"projectId":"[project ID here]","orgId":"[geops organisation ID here]"}` as content (specifies the vercel project)
   - For the Solothurn forest types in [/lib/data/profiles/so](https://github.com/geops/tree-app/tree/master/lib/data/profiles/so), the project is https://vercel.com/geops/tree-app-data-so.
   - For the tree types in [/lib/data/treetypes](https://github.com/geops/tree-app/tree/master/lib/data/treetypes), the project is https://vercel.com/geops/tree-app-data-treetypes.
@@ -47,7 +49,7 @@ Some Tree-App content is provided via PDFs, which are uploaded to vercel and han
   - For the tree types, the final endpoint is `https://data.tree-app.ch/treetypes`.
 - Create a new `list.txt` (or get the previous file from the PDF endpoint at https://data.tree-app.ch/{path-to-data}/list.txt), containing the EXACT names of the PDFs to be uploaded. The file should contain one PDF name per line, without any additional information or special characters.
 - Place the new PDFs in a new folder along with the `list.txt` file. The folder on the same level as the vercel.json file will also be deployed in this structure (e.g. `/lib/data/profiles/so/forest-types` --> `{deployment url}/forest-types/{name}.pdf|list.txt`).
-- Deploy the new PDFs to vercel using the deploy commands: 
+- Deploy the new PDFs to vercel using the deploy commands:
   - `pnpm data:so:deploy` for Solothurn forest type PDFs.
   - `pnpm data:treetypes:deploy` for tree type PDFs.
 - You can test the new PDFs by using the resulting deployment url in `.env` locally
@@ -56,12 +58,14 @@ Some Tree-App content is provided via PDFs, which are uploaded to vercel and han
   - If you update an existing project, you need to change the version number in the service worker to ensure the new PDFs are downloaded (e.g. `currentSoPdfVersion`)
 - Create a branch on gh and merge to ensure the service-worker downloads the new version of PDFs
 
-
 ## Bugs
 
 Please use the [GitHub issue tracker](https://github.com/geops/tree-app/issues) for all bugs and feature requests. Before creating a new issue, do a quick search to see if the problem has been reported already.
 
 ## Development
 
+- Use Node.js 22 LTS for linting. From this directory, run `pnpm lint` to check
+  library sources, or `pnpm lint --fix` to apply fixes. ESLint 9 uses the shared
+  geOps rules through [eslint.config.mjs](./eslint.config.mjs).
 - Run `pnpm run test:watch` to continuously test in development.
 - Use [Angular Commit Message Conventions](https://github.com/angular/angular.js/blob/master/DEVELOPERS.md#-git-commit-guidelines) for commit messages.

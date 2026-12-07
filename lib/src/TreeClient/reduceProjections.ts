@@ -20,7 +20,7 @@ function reduceProjections(
   targetAltitudePointer: number,
   result: ProjectResult,
   altitudeList: string[],
-  profile?: TreeAppProfile
+  profile?: TreeAppProfile,
 ): ProjectResult {
   const { options } = result;
 
@@ -32,7 +32,10 @@ function reduceProjections(
       const { value, values } = this.getField(fieldName, location);
       validateFieldValue(fieldName, value, values);
 
-      if ((index === 0 || location[primaryFields[index - 1]]) && options[fieldName] === undefined) {
+      if (
+        (index === 0 || location[primaryFields[index - 1]]) &&
+        options[fieldName] === undefined
+      ) {
         const newOptions = this.getProjectionOptions(
           newString.replace(
             "select *",
@@ -66,10 +69,10 @@ function reduceProjections(
           options[fieldName] = newOptions;
         }
         const queryValue = value ?? "unknown";
-          const secondaryQueryString = `${newString}${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${queryValue as string}'`;
-          const { data } =
-            this.executeQuery<ProjectionQueryResult>(secondaryQueryString);
-          newString += `${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${data.length ? (queryValue as string) : "unknown"}'`;
+        const secondaryQueryString = `${newString}${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${queryValue as string}'`;
+        const { data } =
+          this.executeQuery<ProjectionQueryResult>(secondaryQueryString);
+        newString += `${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${data.length ? (queryValue as string) : "unknown"}'`;
         return newString;
       },
       queryString,

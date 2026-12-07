@@ -87,10 +87,12 @@ function PdfPages({
 
 function PdfViewer({
   href,
+  onLoadError,
   onLoadSuccess,
   pageNumber,
 }: {
   href: string;
+  onLoadError?: DocumentProps["onLoadError"];
   onLoadSuccess?: DocumentProps["onLoadSuccess"];
   pageNumber?: number;
 }) {
@@ -126,6 +128,7 @@ function PdfViewer({
           file={href}
           key={href}
           loading={<Loading>{t("userLocations.loading")}</Loading>}
+          onLoadError={onLoadError}
           onLoadSuccess={onLoadSuccess}
         >
           <PdfPages pageNumber={pageNumber} width={width} />

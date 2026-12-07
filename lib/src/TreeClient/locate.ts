@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import get from "lodash.get";
 import intersection from "lodash.intersection";
 
 import {
@@ -9,7 +8,6 @@ import {
   ForestType,
   LocateResult,
   Location,
-  OneOrTwo,
   SilverFirAreaCode,
   TreeAppProfile,
   TreeLocationGroup,
@@ -113,13 +111,13 @@ function locate(
 
   let forestTypes = this.getTypes<ForestType>();
   if (forestEcoregion && altitudinalZone) {
-    forestTypes = forestTypes.filter((ft) => {
-      const altitudinalZoneForestEcoregion: OneOrTwo = get(
-        ft.altitudinalzoneforestecoregion,
-        altitudinalZoneForestEcoregionLookup[forestEcoregion][altitudinalZone]!,
-      );
-      return by12(altitudinalZoneForestEcoregion);
-    });
+    const [regionIndex, zoneIndex] =
+      altitudinalZoneForestEcoregionLookup[forestEcoregion][altitudinalZone]
+        ?.split(".")
+        .map(Number) ?? [];
+    forestTypes = forestTypes.filter((ft) =>
+      by12(ft.altitudinalzoneforestecoregion?.[regionIndex]?.[zoneIndex]),
+    );
   }
 
   const indicatorTableName = this.getResolvedTableName("indicator", profile);
@@ -216,24 +214,14 @@ function locate(
   if (location.aspects) {
     forestTypes = forestTypes.filter((ft) =>
       location.aspects?.some((la) =>
-        by12(
-          get(
-            ft.aspect,
-            aspectLookup.findIndex((al) => al === la),
-          ),
-        ),
+        by12(ft.aspect?.[aspectLookup.findIndex((al) => al === la)]),
       ),
     );
   }
   if (location.slopes) {
     forestTypes = forestTypes.filter((ft) =>
       location.slopes?.some((ls) =>
-        by12(
-          get(
-            ft.slope,
-            slopeLookup.findIndex((sl) => sl === ls),
-          ),
-        ),
+        by12(ft.slope?.[slopeLookup.findIndex((sl) => sl === ls)]),
       ),
     );
   }

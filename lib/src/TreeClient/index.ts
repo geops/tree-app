@@ -144,7 +144,10 @@ class TreeClient {
 
   // Resolves a profile-specific table name (e.g. "bl_projections"), falling back
   // to the base table, and caches the result since it never changes at runtime.
-  public getResolvedTableName(baseName: string, profile?: TreeAppProfile): string {
+  public getResolvedTableName(
+    baseName: string,
+    profile?: TreeAppProfile,
+  ): string {
     const cacheKey = `${profile ?? ""}_${baseName}`;
     if (this.tableNameCache[cacheKey] === undefined) {
       const resolved =
@@ -182,7 +185,10 @@ class TreeClient {
     return projections;
   }
 
-  public getRecommendations(forestType: string, profile?: TreeAppProfile): number[][] {
+  public getRecommendations(
+    forestType: string,
+    profile?: TreeAppProfile,
+  ): number[][] {
     const recommendationTableName = this.getResolvedTableName(
       "recommendations",
       profile,
@@ -265,7 +271,10 @@ class TreeClient {
       }
 
       const [lists0, lists1, lists2, lists3] = lists;
-      const transitionLists = this.getRecommendations(transitionForestType, profile);
+      const transitionLists = this.getRecommendations(
+        transitionForestType,
+        profile,
+      );
 
       lists[0] = union(
         intersection(lists0, transitionLists[0]),

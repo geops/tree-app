@@ -19,9 +19,11 @@ function parseQueryResult<T>(queryResponse: QueryExecResult[]): T[] {
       const isStringToNumber =
         typeof raw === "string" && typeof value === "number";
 
-      acc[column as keyof T] = (isStringToNumber ? `${value}` : value) as T[keyof T];
+      acc[column as keyof T] = (
+        isStringToNumber ? `${value}` : value
+      ) as T[keyof T];
       return acc;
-    }, {} as T)
+    }, {} as T),
   );
 }
 

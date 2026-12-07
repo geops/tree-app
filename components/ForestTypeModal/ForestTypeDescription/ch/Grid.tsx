@@ -10,7 +10,7 @@ function Grid({
   labelX,
   labelY,
 }: {
-  data: object;
+  data: number[][];
   header: string;
   headerX: string;
   headerY: string;

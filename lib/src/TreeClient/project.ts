@@ -67,7 +67,12 @@ function project(
       }
     }
   } else if (lastAltitudeIdx && lastAltitudeIdx < targetAltitudeIdx) {
-    result = this.project({ ...reducedLocation, ...last }, reducedTAZ, result, profile);
+    result = this.project(
+      { ...reducedLocation, ...last },
+      reducedTAZ,
+      result,
+      profile,
+    );
   }
 
   if (result && reducedLocation.forestType && altitudeIdx !== -1) {

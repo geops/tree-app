@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { TreeAppProfile } from "@/lib/build/types";
 import useStore from "@/store";
 
 const cache: Record<string, boolean> = {};
@@ -11,7 +12,7 @@ const cache: Record<string, boolean> = {};
  * @param {string | null} pdfUrl - The URL of the PDF to check.
  * @returns {boolean} - True if the PDF exists, false otherwise.
  */
-const useHasPdf = (pdfUrl: null | string, profiles: string[] = []) => {
+const useHasPdf = (pdfUrl: null | string, profiles: TreeAppProfile[] = []) => {
   const [hasPdf, setHasPdf] = useState(false);
   const activeProfile = useStore((state) => state.activeProfile);
   const profilesString = profiles.toString();

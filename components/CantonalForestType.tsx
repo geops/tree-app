@@ -9,16 +9,23 @@ import useHasPdf from "@/utils/hooks/useHasPdf";
 import InfoButton from "./ui/InfoButton";
 import Label from "./ui/Label";
 
+function useIsInfoActive() {
+  const cantonalForestType = useCantonalForestType();
+  const activeProfile = useStore((state) => state.activeProfile);
+  const hasPdf = useHasPdf(
+    cantonalForestType && getForestTypePdfUrl(cantonalForestType),
+    [activeProfile],
+  );
+  return cantonalForestType && (activeProfile === "ag" || hasPdf); // AG has a static PDF available
+}
+
 function CantonalForestType() {
   const { t } = useTranslation();
   const setForestTypeDescription = useStore(
     (state) => state.setForestTypeDescription,
   );
   const cantonalForestType = useCantonalForestType();
-  const hasPdf = useHasPdf(
-    cantonalForestType && getForestTypePdfUrl(cantonalForestType),
-    ["so"],
-  );
+  const isInfoActive = useIsInfoActive();
 
   if (!cantonalForestType) return null;
 
@@ -29,7 +36,7 @@ function CantonalForestType() {
         <InfoButton
           circle={false}
           className="h-8 w-8 rounded bg-primary-500 text-white hover:bg-primary-200 hover:text-white"
-          disabled={!hasPdf}
+          disabled={!isInfoActive}
           onClick={() => setForestTypeDescription(cantonalForestType)}
         />
         <h4 className="text-primary-500">{cantonalForestType}</h4>
