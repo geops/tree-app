@@ -5,6 +5,7 @@ import useStore from "@/store";
 import getForestTypePdfUrl from "@/utils/getForestTypesPdfUrl";
 import useHasPdf from "@/utils/hooks/useHasPdf";
 
+import AgForestTypeDescription from "./ag";
 import BlForestTypeDescription from "./bl";
 import ChForestTypesDescription from "./ch";
 import LuForestTypeDescription from "./lu";
@@ -20,14 +21,10 @@ function useShowForestTypeDescription(code: string, activeProfile: string) {
   return showForestTypeDescription;
 }
 
-function NoData() {
-  const { t } = useTranslation();
-  return <p>{t("forestTypeModal.noDataMessage")}</p>;
-}
-
 function ForestTypeDescription() {
   const activeProfile = useStore((state) => state.activeProfile);
   const code = useStore((state) => state.forestTypeDescription);
+  const { t } = useTranslation();
   const showForestTypeDescription = useShowForestTypeDescription(
     code!,
     activeProfile,
@@ -37,14 +34,17 @@ function ForestTypeDescription() {
 
   return showForestTypeDescription ? (
     <>
+      {activeProfile === "ag" && <AgForestTypeDescription />}
       {activeProfile === "ch" && <ChForestTypesDescription code={code} />}
       {activeProfile === "lu" && <LuForestTypeDescription code={code} />}
       {activeProfile === "bl" && <BlForestTypeDescription code={code} />}
       {activeProfile === "so" && <SoForestTypeDescription code={code} />}
-      {!["bl", "ch", "lu", "so"].includes(activeProfile) && <NoData />}
+      {activeProfile === "vd" && (
+        <p className="p-2">{t("forestTypeModal.noDataMessage")}</p>
+      )}
     </>
   ) : (
-    <NoData />
+    t("forestTypeModal.noDataMessage")
   );
 }
 
