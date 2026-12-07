@@ -78,3 +78,8 @@ lib/data/export/*
 lib/build
 lib/.parcel-cache
 lib/data/data:start_log.txt
+
+# Downloaded skills are restored from skills-lock.json, so we don't commit them.
+# Ignore skills folders and lock files at any depth so `skills add` invoked
+# from a subdirectory doesn't accidentally track anything.
+**/.agents/skills/
