@@ -94,7 +94,7 @@ function ForestTypeDescription({ code }: { code: string }) {
   // info button's forest type code. If they are different, we ignore the
   // cantonal forest type code.
   const pdfCode =
-    location?.forestTypes?.[0].forestType === code
+    location?.forestTypes?.[0]?.forestType === code
       ? (cantonalForestTypeCode ?? code)
       : code;
 
