@@ -1,5 +1,12 @@
 import { defaultCache } from "@serwist/next/worker";
-import { NetworkOnly, Serwist } from "serwist";
+import {
+  createPartialResponse,
+  ExpirationPlugin,
+  NetworkFirst,
+  NetworkOnly,
+  RangeRequestsPlugin,
+  Serwist,
+} from "serwist";
 
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 
@@ -164,6 +171,9 @@ self.addEventListener("fetch", (event) => {
   if (shouldFetchFromCache) {
     event.respondWith(
       caches.match(event.request).then((response) => {
+        if (response && event.request.headers.has("range")) {
+          return createPartialResponse(event.request, response);
+        }
         return response ?? fetch(event.request);
       }),
     );
@@ -175,6 +185,21 @@ const serwist = new Serwist({
   navigationPreload: true,
   precacheEntries: self.__SW_MANIFEST,
   runtimeCaching: [
+    {
+      handler: new NetworkFirst({
+        cacheName: "others",
+        plugins: [
+          new ExpirationPlugin({
+            maxAgeSeconds: 24 * 60 * 60,
+            maxEntries: 32,
+          }),
+          new RangeRequestsPlugin(),
+        ],
+      }),
+      matcher: ({ sameOrigin, url }) => {
+        return sameOrigin && /\.pdf$/i.test(url.pathname);
+      },
+    },
     ...defaultCache,
     {
       handler: new NetworkOnly(),

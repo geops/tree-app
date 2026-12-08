@@ -42,3 +42,7 @@ This can be done with the following steps:
 - `pnpm build`
 - `pnpm global add serve`
 - `serve -s build`
+
+Same-origin PDFs use a range-aware runtime caching rule before the default
+rules, retaining the existing `others` cache for offline access. Preloaded SO
+and tree PDFs also return partial responses when a byte range is requested.
