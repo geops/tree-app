@@ -45,7 +45,7 @@ function ForestTypeDescription() {
       {activeProfile === "bl" && <BlForestTypeDescription code={code} />}
       {activeProfile === "so" && <SoForestTypeDescription code={code} />}
       {activeProfile === "vd" && (
-        <p className="p-2">{t("forestTypeModal.noDataMessage")}</p>
+        <span className="py-2">{t("forestTypeModal.noDataMessage")}</span>
       )}
     </>
   ) : (

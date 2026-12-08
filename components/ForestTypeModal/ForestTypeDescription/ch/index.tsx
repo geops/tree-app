@@ -44,6 +44,10 @@ export default function ForestTypeDescription({ code }: { code: string }) {
     return treeClient.getForestTypeByCode<ForestType>(code);
   }, [code, treeClient]);
 
+  if (!dataCh) {
+    return t("forestTypeModal.noDataMessage");
+  }
+
   return (
     <TabGroup>
       <TabList>
