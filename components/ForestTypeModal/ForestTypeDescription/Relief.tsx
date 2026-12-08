@@ -15,11 +15,12 @@ function Relief({
   trimCode?: boolean;
 }) {
   const { t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
-  const imageUrl = useMemo(
-    () => getReliefImageUrl(code, activeProfile, trimCode),
-    [code, activeProfile, trimCode],
-  );
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const imageUrl = useMemo(() => {
+    return getReliefImageUrl(code, activeProfile, trimCode);
+  }, [code, activeProfile, trimCode]);
   return imageUrl ? (
     <Image
       alt={`${code}-relief`}

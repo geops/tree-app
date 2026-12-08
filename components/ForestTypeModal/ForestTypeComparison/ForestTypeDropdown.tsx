@@ -1,12 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Tooltip } from "react-tooltip";
 
-import Dropdown, {
-  DropdownOption,
-  DropdownProps,
-} from "@/components/ui/Dropdown";
+import Dropdown from "@/components/ui/Dropdown";
 import useStore from "@/store";
 import useIsMobile from "@/utils/hooks/useIsMobile";
+
+import type { DropdownOption, DropdownProps } from "@/components/ui/Dropdown";
 
 interface ForestTypeDropdownProps extends DropdownProps<DropdownOption> {
   options?: DropdownOption[];
@@ -17,10 +16,12 @@ function ForestTypeDropdown({
   ...props
 }: ForestTypeDropdownProps) {
   const { t } = useTranslation();
-  const setForestTypeComparison = useStore(
-    (state) => state.setForestTypeComparison,
-  );
-  const forestTypeComparison = useStore((state) => state.forestTypeComparison);
+  const setForestTypeComparison = useStore((state) => {
+    return state.setForestTypeComparison;
+  });
+  const forestTypeComparison = useStore((state) => {
+    return state.forestTypeComparison;
+  });
   const isMobile = useIsMobile();
 
   return (
@@ -34,13 +35,15 @@ function ForestTypeDropdown({
           menuIsOpen={forestTypeComparison.length < 4 ? undefined : false}
           onChange={(vals) => {
             setForestTypeComparison(
-              ((vals ?? []) as DropdownOption[]).map((opt) => opt.value),
+              ((vals ?? []) as DropdownOption[]).map((opt) => {
+                return opt.value;
+              }),
             );
           }}
           options={options}
-          value={options.filter((opt) =>
-            forestTypeComparison?.includes(opt.value),
-          )}
+          value={options.filter((opt) => {
+            return forestTypeComparison?.includes(opt.value);
+          })}
           {...props}
         />
       </div>

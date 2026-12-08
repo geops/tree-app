@@ -1,13 +1,14 @@
 import { version as treeLibVersion } from "../package.json";
 
 import TreeClient from "./TreeClient/index";
-import { CantonalMappings } from "./types";
 import helpers from "./utils";
 import {
   primaryProjectionFields as primary,
   secondaryProjectionFields as secondary,
 } from "./utils";
 import mappings from "./utils/mappings";
+
+import type { CantonalMappings } from "./types";
 
 const {
   reduceHochmontanAz: reduceHochmontanAzHelper,

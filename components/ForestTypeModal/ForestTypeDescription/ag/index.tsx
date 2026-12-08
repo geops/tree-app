@@ -15,9 +15,14 @@ import type { pdfjs } from "react-pdf";
 
 const agPdfUrl = "/data/ag/die-waldstandorte-des-kantons-aargau.pdf";
 
-const PdfViewer = dynamic(() => import("@/components/PdfViewer"), {
-  ssr: false,
-}); // Needs to be dynamic due to react-pdf pdf.worker.min.mjs
+const PdfViewer = dynamic(
+  () => {
+    return import("@/components/PdfViewer");
+  },
+  {
+    ssr: false,
+  },
+); // Needs to be dynamic due to react-pdf pdf.worker.min.mjs
 
 function ForestTypePdfViewer({ code }: { code: null | string }) {
   const { t } = useTranslation();
@@ -29,7 +34,9 @@ function ForestTypePdfViewer({ code }: { code: null | string }) {
 
   useEffect(() => {
     setCodeSearchComplete(false);
-    if (!pdf || !code) return;
+    if (!pdf || !code) {
+      return;
+    }
     const controller = new AbortController();
 
     void findAgForestTypePdfPage(pdf, code, controller.signal)
@@ -46,7 +53,9 @@ function ForestTypePdfViewer({ code }: { code: null | string }) {
         }
       });
 
-    return () => controller.abort();
+    return () => {
+      return controller.abort();
+    };
   }, [code, pdf]);
 
   return (
@@ -74,7 +83,9 @@ function ForestTypePdfViewer({ code }: { code: null | string }) {
 function ForestTypeDescription({ code }: { code: string }) {
   const { t } = useTranslation();
   const { isOpen } = useModalContext();
-  const location = useStore((state) => state.location);
+  const location = useStore((state) => {
+    return state.location;
+  });
   const cantonalForestTypeCode = useCantonalForestType();
 
   // The cantonal forest type code is extracted from the tiles, meaning it

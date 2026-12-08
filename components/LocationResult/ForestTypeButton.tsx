@@ -2,7 +2,9 @@ import { useRouter } from "next/router";
 
 import useStore from "@/store";
 
-import Button, { ButtonProps } from "../ui/Button";
+import Button from "../ui/Button";
+
+import type { ButtonProps } from "../ui/Button";
 
 interface ForestTypeButtonProps extends ButtonProps {
   code: string;
@@ -15,8 +17,12 @@ export default function ForestTypeButton({
   disabled,
   ...props
 }: ForestTypeButtonProps) {
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const setProjectionMode = useStore((state) => state.setProjectionMode);
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const setProjectionMode = useStore((state) => {
+    return state.setProjectionMode;
+  });
   const router = useRouter();
   return (
     <Button

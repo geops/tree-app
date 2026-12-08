@@ -14,23 +14,28 @@ import SoForestTypeDescription from "./so";
 function useShowForestTypeDescription(code: string, activeProfile: string) {
   const hasPdf = useHasPdf(code && getForestTypePdfUrl(code), ["so"]);
 
-  const showForestTypeDescription = useMemo(
-    () => (activeProfile === "so" ? hasPdf : !!code),
-    [code, activeProfile, hasPdf],
-  );
+  const showForestTypeDescription = useMemo(() => {
+    return activeProfile === "so" ? hasPdf : !!code;
+  }, [code, activeProfile, hasPdf]);
   return showForestTypeDescription;
 }
 
 function ForestTypeDescription() {
-  const activeProfile = useStore((state) => state.activeProfile);
-  const code = useStore((state) => state.forestTypeDescription);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const code = useStore((state) => {
+    return state.forestTypeDescription;
+  });
   const { t } = useTranslation();
   const showForestTypeDescription = useShowForestTypeDescription(
     code!,
     activeProfile,
   );
 
-  if (!code) return null;
+  if (!code) {
+    return null;
+  }
 
   return showForestTypeDescription ? (
     <>

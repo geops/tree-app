@@ -1,9 +1,6 @@
-import TreeClient from "@geops/tree-lib";
-
 import getIsSSR from "@/utils/getIsSSR";
 
-import { AppStore, ForestTypeModalType, Location, ProjectionMode } from ".";
-
+import type TreeClient from "@geops/tree-lib";
 import type {
   AltitudinalZoneCode,
   ForestEcoregionCode,
@@ -14,13 +11,24 @@ import type {
   TreeAppProfile,
 } from "@geops/tree-lib/types";
 
+import type {
+  AppStore,
+  ForestTypeModalType,
+  Location,
+  ProjectionMode,
+} from ".";
+
 export function getInitialValue<T>(
   key: string,
   callback: (value: string | undefined, urlParams: URLSearchParams) => void = (
     value,
-  ) => value,
+  ) => {
+    return value;
+  },
 ) {
-  if (getIsSSR()) return undefined;
+  if (getIsSSR()) {
+    return undefined;
+  }
   const urlParams = new URLSearchParams(window.location.search);
   const value = urlParams.get(key);
   return callback(value ?? undefined, urlParams) as T;
@@ -99,11 +107,14 @@ if (getInitialValue<AltitudinalZoneCode>("fltaz")) {
     getInitialValue<AltitudinalZoneCode>("fltaz");
 }
 
-if (getInitialValue<boolean>("flt", (val) => val === "t")) {
-  initialFormLocation.transition = getInitialValue<boolean>(
-    "flt",
-    (val) => val === "t",
-  );
+if (
+  getInitialValue<boolean>("flt", (val) => {
+    return val === "t";
+  })
+) {
+  initialFormLocation.transition = getInitialValue<boolean>("flt", (val) => {
+    return val === "t";
+  });
 }
 
 if (getInitialValue<string>("fltft")) {
@@ -122,7 +133,9 @@ const initialState = {
   azLayer: "azt",
   consentGiven: false,
   forestTypeComparison:
-    getInitialValue<string[]>("ftc", (val) => val?.split(",")) ?? [],
+    getInitialValue<string[]>("ftc", (val) => {
+      return val?.split(",");
+    }) ?? [],
   forestTypeDescription: getInitialValue<string>("ftd")!,
   forestTypeModal: getInitialValue<ForestTypeModalType>("ftm")!,
   formLocation: initialFormLocation,
@@ -131,19 +144,20 @@ const initialState = {
   latinActive: false,
   location: {} as Location,
   locationResult: { ecogram: [], options: {} },
-  mapLayers: getInitialValue<string[]>("ml", (val) => val?.split(",")) ?? [
-    "ft",
-    "cb",
-  ],
-  mapLocation: getInitialValue<Location>("mp", (val) =>
-    val
+  mapLayers: getInitialValue<string[]>("ml", (val) => {
+    return val?.split(",");
+  }) ?? ["ft", "cb"],
+  mapLocation: getInitialValue<Location>("mp", (val) => {
+    return val
       ? {
           coordinate: decodeURIComponent(val ?? "")
             ?.split("|")
-            .map((c) => parseFloat(c)),
+            .map((c) => {
+              return parseFloat(c);
+            }),
         }
-      : {},
-  )!,
+      : {};
+  })!,
   mapView:
     getInitialValue<string>("mv", (val, urlParams) => {
       const mapPosition = urlParams.get("mp")?.split("|");

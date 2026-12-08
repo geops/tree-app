@@ -8,8 +8,12 @@ let typeTimeout: ReturnType<typeof setTimeout>;
 
 function TreeHeightField() {
   const { t } = useTranslation();
-  const formLocation = useStore((state) => state.formLocation);
-  const setFormLocation = useStore((state) => state.setFormLocation);
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
 
   return (
     <>

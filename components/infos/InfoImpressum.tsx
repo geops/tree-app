@@ -37,22 +37,20 @@ function InfoImpressumLucerne() {
 }
 
 export default function InfoImpressum() {
-  const activeProfile = useStore((state) => state.activeProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const { i18n, t } = useTranslation();
-  const wslPrivacyLink = useMemo(
-    () =>
-      i18n.language === "fr"
-        ? "https://www.wsl.ch/fr/a-propos-du-wsl/conditions-dutilisation.html"
-        : "https://www.wsl.ch/de/ueber-die-wsl/rechtliches.html",
-    [i18n.language],
-  );
-  const bafuPrivacyLink = useMemo(
-    () =>
-      i18n.language === "fr"
-        ? "https://www.admin.ch/gov/fr/accueil/conditions-utilisation.html"
-        : "https://www.admin.ch/gov/de/start/rechtliches.html",
-    [i18n.language],
-  );
+  const wslPrivacyLink = useMemo(() => {
+    return i18n.language === "fr"
+      ? "https://www.wsl.ch/fr/a-propos-du-wsl/conditions-dutilisation.html"
+      : "https://www.wsl.ch/de/ueber-die-wsl/rechtliches.html";
+  }, [i18n.language]);
+  const bafuPrivacyLink = useMemo(() => {
+    return i18n.language === "fr"
+      ? "https://www.admin.ch/gov/fr/accueil/conditions-utilisation.html"
+      : "https://www.admin.ch/gov/de/start/rechtliches.html";
+  }, [i18n.language]);
   return (
     <div>
       <h3>{t("info.impressumGeneralTitle")}</h3>

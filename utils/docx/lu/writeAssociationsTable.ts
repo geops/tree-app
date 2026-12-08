@@ -17,7 +17,9 @@ const writeAssociationsTable = (
       "de",
       "associationgroupcode",
     ])
-    .filter((type) => type.associationgroupcode === associationGroup.code);
+    .filter((type) => {
+      return type.associationgroupcode === associationGroup.code;
+    });
 
   return new Table({
     columnWidths: [(PAGE_WIDTH_DXA / 6) * 2, (PAGE_WIDTH_DXA / 6) * 4],
@@ -44,13 +46,11 @@ const writeAssociationsTable = (
       ),
       getLocationTableRow(
         t("lu.forestType.subGroups"),
-        forestSubTypes.reduce(
-          (all, type, idx, arr) =>
-            `${all}${type.code} - ${type.de}${
-              idx + 1 !== arr.length ? "\\n" : ""
-            }`,
-          "",
-        ),
+        forestSubTypes.reduce((all, type, idx, arr) => {
+          return `${all}${type.code} - ${type.de}${
+            idx + 1 !== arr.length ? "\\n" : ""
+          }`;
+        }, ""),
       ),
     ],
   });

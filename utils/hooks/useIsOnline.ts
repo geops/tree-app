@@ -16,7 +16,9 @@ const useIsOnline = () => {
       });
     });
     update();
-    return () => abortController.abort();
+    return () => {
+      return abortController.abort();
+    };
   }, []);
 
   return isOnline;

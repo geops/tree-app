@@ -7,16 +7,16 @@ import type { TreeAppProfile } from "@geops/tree-lib/types";
 
 import type { TreeAppLanguage } from "@/i18n/i18next";
 
-type ProfileLanguages = {
-  [key in TreeAppProfile]?: TreeAppLanguage;
-};
+type ProfileLanguages = Partial<Record<TreeAppProfile, TreeAppLanguage>>;
 
 export const langOverrides: ProfileLanguages = {
   vd: "fr",
 };
 
 function useLangOverride() {
-  const activeProfile = useStore((state) => state.activeProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const { i18n } = useTranslation();
   useEffect(() => {
     if (langOverrides[activeProfile]) {

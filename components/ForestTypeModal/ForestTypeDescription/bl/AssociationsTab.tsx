@@ -17,10 +17,12 @@ function AssociationsTab({
 }) {
   const isMobile = useIsMobile();
   const { t } = useTranslation();
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
-  const treeClient = useStore((state) => state.treeClient);
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
 
   const associationGroup = treeClient.getTypes<BlAssociationGroup>(
     "bl_associationgroup",
@@ -33,11 +35,13 @@ function AssociationsTab({
   )?.[0];
 
   const forestSubTypes = useMemo(() => {
-    if (!associationGroup?.locations) return [];
+    if (!associationGroup?.locations) {
+      return [];
+    }
     const forestTypes = treeClient.getTypes<BlForestType>("bl_foresttype");
-    return forestTypes?.filter((ft) =>
-      associationGroup.locations?.includes(ft.code),
-    );
+    return forestTypes?.filter((ft) => {
+      return associationGroup.locations?.includes(ft.code);
+    });
   }, [associationGroup?.locations, treeClient]);
 
   return (

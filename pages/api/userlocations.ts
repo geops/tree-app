@@ -9,9 +9,9 @@ const redis = new Redis({
   url: process.env.KV_REST_API_URL!,
 });
 
-export type UserLocationData = {
-  [key in TreeAppProfile]?: BackendPointDetails[];
-};
+export type UserLocationData = Partial<
+  Record<TreeAppProfile, BackendPointDetails[]>
+>;
 export interface UserLocationResponse {
   data?: UserLocationData;
   error?: string;
@@ -36,7 +36,7 @@ interface PutPostData {
 }
 
 async function getFullDataset() {
-  const keys = (await redis.keys("*")) as TreeAppProfile[];
+  const keys = await redis.keys("*");
   const data: UserLocationData = {};
   for (const k of keys) {
     const value = await redis.get(k);
@@ -69,14 +69,16 @@ function validateData(data: PutPostData): { errors: string[]; pass: boolean } {
   console.log(profiles, profile, !profiles.includes(profile));
 
   if (!profiles.includes(profile)) {
-    errors.push(`profile ${profile as string} invalid`);
+    errors.push(`profile ${profile} invalid`);
   }
   items.forEach((item) => {
     const { coordinate, querystring } = item;
     if (
       !Array.isArray(coordinate) ||
       coordinate.length !== 2 ||
-      !coordinate.every((c) => typeof c === "number")
+      !coordinate.every((c) => {
+        return typeof c === "number";
+      })
     ) {
       errors.push(`coordinate ${JSON.stringify(coordinate)} invalid`);
     }
@@ -108,11 +110,13 @@ export default async function handler(
     }
 
     try {
-      const newValues = data.map((item) => ({
-        ...item,
-        id: crypto.randomUUID(),
-        timestamp: Date.now(),
-      }));
+      const newValues = data.map((item) => {
+        return {
+          ...item,
+          id: crypto.randomUUID(),
+          timestamp: Date.now(),
+        };
+      });
       await redis.set(profile, newValues);
       res.status(200).json({ message: "Data stored successfully." });
     } catch (error) {
@@ -164,11 +168,13 @@ export default async function handler(
       }
 
       const fullDataset = await getFullDataset();
-      const newValues = data.map((item) => ({
-        ...item,
-        id: crypto.randomUUID(),
-        timestamp: Date.now(),
-      }));
+      const newValues = data.map((item) => {
+        return {
+          ...item,
+          id: crypto.randomUUID(),
+          timestamp: Date.now(),
+        };
+      });
       if (!existingValue) {
         await redis.set(profile, data);
         res.status(200).json({
@@ -200,19 +206,18 @@ export default async function handler(
       if (id && typeof id === "string") {
         const data = await getFullDataset();
         const profileToUpdate = Object.keys(data).find((key) => {
-          return data[key as TreeAppProfile]?.some((item) => item.id === id);
+          return data[key]?.some((item) => {
+            return item.id === id;
+          });
         });
         if (!profileToUpdate) {
           res.status(404).json({ error: `id ${id} not found.` });
           return;
         }
-        data[profileToUpdate as TreeAppProfile] = data[
-          profileToUpdate as TreeAppProfile
-        ]?.filter((item) => item.id !== id);
-        await redis.set(
-          profileToUpdate,
-          data[profileToUpdate as TreeAppProfile],
-        );
+        data[profileToUpdate] = data[profileToUpdate]?.filter((item) => {
+          return item.id !== id;
+        });
+        await redis.set(profileToUpdate, data[profileToUpdate]);
         res.status(200).json({
           data,
           message: `Feature with id ${id} removed successfully.`,

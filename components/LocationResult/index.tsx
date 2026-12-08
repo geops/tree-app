@@ -21,18 +21,30 @@ const otherForestTypeGroups: TreeLocationGroup[] = [
 
 function LocationResult() {
   const { i18n, t } = useTranslation();
-  const location = useStore((state) => state.location);
-  const formLocation = useStore((state) => state.formLocation);
-  const projectionMode = useStore((state) => state.projectionMode);
-  const treeClient = useStore((state) => state.treeClient);
-  const { ecogram, forestTypes } = useStore((state) => state.locationResult);
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const { ecogram, forestTypes } = useStore((state) => {
+    return state.locationResult;
+  });
   console.log(formLocation);
 
   const hasMainGroup =
     !formLocation.groups || formLocation.groups?.includes("main");
   const hasOtherGroup =
     !formLocation.groups ||
-    formLocation.groups.every((group) => group !== "main");
+    formLocation.groups.every((group) => {
+      return group !== "main";
+    });
   const hasRequiredFields =
     projectionMode === "m"
       ? !!(location.altitudinalZone && location.forestEcoregion)
@@ -75,35 +87,40 @@ function LocationResult() {
           )}
           <div className="flex flex-col gap-4">
             {otherForestTypeGroups
-              .filter((group) => forestTypes[group].length > 0)
-              .map((group) => (
-                <div key={group}>
-                  <h4 className="mb-2">{t(`forestType.group.${group}`)}</h4>
-                  <ul className="flex flex-col gap-2">
-                    {forestTypes[group].map((ftCode) => {
-                      const ftInfo = treeClient.getForestTypeByCode<ForestType>(
-                        ftCode,
-                        ["code", i18n.language as TreeAppLanguage],
-                      );
-                      return (
-                        <li key={ftCode}>
-                          <ForestTypeButton
-                            className="grid grid-cols-[auto,auto,auto] gap-2 text-left"
-                            code={ftCode}
-                            disabled={!hasRequiredFields}
-                          >
-                            <div>{ftCode}</div>
-                            <div>-</div>
-                            <div>
-                              {ftInfo?.[i18n.language as TreeAppLanguage]}
-                            </div>
-                          </ForestTypeButton>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
+              .filter((group) => {
+                return forestTypes[group].length > 0;
+              })
+              .map((group) => {
+                return (
+                  <div key={group}>
+                    <h4 className="mb-2">{t(`forestType.group.${group}`)}</h4>
+                    <ul className="flex flex-col gap-2">
+                      {forestTypes[group].map((ftCode) => {
+                        const ftInfo =
+                          treeClient.getForestTypeByCode<ForestType>(ftCode, [
+                            "code",
+                            i18n.language,
+                          ]);
+                        return (
+                          <li key={ftCode}>
+                            <ForestTypeButton
+                              className="grid grid-cols-[auto,auto,auto] gap-2 text-left"
+                              code={ftCode}
+                              disabled={!hasRequiredFields}
+                            >
+                              <div>{ftCode}</div>
+                              <div>-</div>
+                              <div>
+                                {ftInfo?.[i18n.language as TreeAppLanguage]}
+                              </div>
+                            </ForestTypeButton>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
           </div>
         </>
       )}

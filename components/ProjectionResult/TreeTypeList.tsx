@@ -12,9 +12,14 @@ import type { TreeType as Tree } from "@geops/tree-lib/types";
 
 import type { TreeAppLanguage } from "@/i18n/i18next";
 
-const TreeTypePdfModal = dynamic(() => import("./TreeTypePdfModal"), {
-  ssr: false,
-}); // Needs to be dynamic due to react-pdf
+const TreeTypePdfModal = dynamic(
+  () => {
+    return import("./TreeTypePdfModal");
+  },
+  {
+    ssr: false,
+  },
+); // Needs to be dynamic due to react-pdf
 
 function TreeType(
   props: {
@@ -22,14 +27,18 @@ function TreeType(
     showPopover?: boolean;
   } & Tree,
 ) {
-  const latinActive = useStore((state) => state.latinActive);
+  const latinActive = useStore((state) => {
+    return state.latinActive;
+  });
   const { i18n, t } = useTranslation();
   const {
     endangered,
     [i18n.language as TreeAppLanguage]: lang,
     la,
     nonresident,
-    onTouchStart = () => void 0,
+    onTouchStart = () => {
+      return void 0;
+    },
     pioneer,
     showPopover,
   } = props;
@@ -115,7 +124,9 @@ function TreeTypeList({
   const handleTouchStart = (e: React.TouchEvent, name?: number) => {
     if (isMobile) {
       setShowPopover(name);
-      setTimeout(() => setShowPopover(undefined), 1000);
+      setTimeout(() => {
+        return setShowPopover(undefined);
+      }, 1000);
     }
   };
 
@@ -126,9 +137,9 @@ function TreeTypeList({
           <TreeType
             key={treeInfo.code}
             {...treeInfo}
-            onTouchStart={(e: React.TouchEvent) =>
-              handleTouchStart(e, treeInfo.code)
-            }
+            onTouchStart={(e: React.TouchEvent) => {
+              return handleTouchStart(e, treeInfo.code);
+            }}
             showPopover={showPopover === treeInfo.code}
           />
         );

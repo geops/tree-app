@@ -3,10 +3,11 @@ import intersection from "lodash.intersection";
 import union from "lodash.union";
 import xor from "lodash.xor";
 
-import { Location, ProjectProjection, TreeAppProfile } from "../types";
 import removeDuplicates from "../utils/removeDuplicates";
 
-import TreeClient from "./";
+import type { Location, ProjectProjection, TreeAppProfile } from "../types";
+
+import type TreeClient from "./";
 
 function recommend(
   this: TreeClient,
@@ -18,7 +19,11 @@ function recommend(
   if (!location.forestType) {
     throw new Error("location.forestType is required");
   }
-  if (projections.reduce((c, p) => (p.forestType ? c + 1 : c), 0) < 1) {
+  if (
+    projections.reduce((c, p) => {
+      return p.forestType ? c + 1 : c;
+    }, 0) < 1
+  ) {
     throw new Error("at least 1 projected forestType is required");
   }
   if (future && typeof future !== "boolean") {
@@ -30,15 +35,27 @@ function recommend(
     profile,
   );
   const t123 = union(today1, today2, today3);
-  const p = projections.map((x) =>
-    this.getVegetationList(x, undefined, profile),
-  );
-  const p12 = p.map(([x1, x2]) => union(x1, x2));
-  const p3 = p.map(([, , x3]) => x3);
-  const p4 = p.map(([, , , x4]) => x4);
-  const pAll = p.map((x) => union(...x));
-  const isFuture = (x: number[]) => (future ? x : []);
-  const isMulti = (x: number[]) => (projections.length > 1 ? x : []);
+  const p = projections.map((x) => {
+    return this.getVegetationList(x, undefined, profile);
+  });
+  const p12 = p.map(([x1, x2]) => {
+    return union(x1, x2);
+  });
+  const p3 = p.map(([, , x3]) => {
+    return x3;
+  });
+  const p4 = p.map(([, , , x4]) => {
+    return x4;
+  });
+  const pAll = p.map((x) => {
+    return union(...x);
+  });
+  const isFuture = (x: number[]) => {
+    return future ? x : [];
+  };
+  const isMulti = (x: number[]) => {
+    return projections.length > 1 ? x : [];
+  };
   return this.sortTreeTypes(
     removeDuplicates(
       intersection(t123, intersection(...p12)), //                                   Level 1

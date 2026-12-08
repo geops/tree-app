@@ -19,13 +19,15 @@ function ForestTypeLinksList({
     return "-";
   }
 
-  return forestTypes.map(({ code, de }) => (
-    <div key={code}>
-      <ForestTypeLink code={code} onClick={onClick}>
-        {code} - {de}
-      </ForestTypeLink>
-    </div>
-  ));
+  return forestTypes.map(({ code, de }) => {
+    return (
+      <div key={code}>
+        <ForestTypeLink code={code} onClick={onClick}>
+          {code} - {de}
+        </ForestTypeLink>
+      </div>
+    );
+  });
 }
 
 export default ForestTypeLinksList;

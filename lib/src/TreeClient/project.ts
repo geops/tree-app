@@ -1,11 +1,4 @@
 import {
-  AltitudinalZoneCode,
-  Location,
-  ProjectOptionKey,
-  ProjectResult,
-  TreeAppProfile,
-} from "../types";
-import {
   reduceHochmontanAz,
   reduceHochmontanLocation,
   uniqueConcat,
@@ -13,7 +6,15 @@ import {
 } from "../utils";
 import { secondaryProjectionFields as secondaryFields } from "../utils";
 
-import TreeClient from "./";
+import type {
+  AltitudinalZoneCode,
+  Location,
+  ProjectOptionKey,
+  ProjectResult,
+  TreeAppProfile,
+} from "../types";
+
+import type TreeClient from "./";
 
 function project(
   this: TreeClient,
@@ -25,8 +26,12 @@ function project(
   this.projectDepth += 1;
   const altitudinalZones = this.getAltitudinalZones();
   const altitudeList = altitudinalZones
-    .map((az) => az.code)
-    .sort((a, b) => Number(b) - Number(a));
+    .map((az) => {
+      return az.code;
+    })
+    .sort((a, b) => {
+      return Number(b) - Number(a);
+    });
   const reducedTAZ = targetAltitude
     ? reduceHochmontanAz(targetAltitude)
     : targetAltitude;
@@ -102,7 +107,9 @@ function project(
     result.options.transitionAltitudinalZone =
       transition.options.altitudinalZone;
     result.projections = (result.projections ?? []).map((p) => {
-      const i = tp.findIndex((t) => t.altitudinalZone === p.altitudinalZone);
+      const i = tp.findIndex((t) => {
+        return t.altitudinalZone === p.altitudinalZone;
+      });
       return { ...p, transitionForestType: tp[i]?.forestType };
     });
   }

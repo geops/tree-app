@@ -22,13 +22,17 @@ function LazyPage({
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
+      ([entry]) => {
+        return setIsVisible(entry.isIntersecting);
+      },
       { rootMargin: "500px 0px" },
     );
     if (containerRef.current) {
       observer.observe(containerRef.current);
     }
-    return () => observer.disconnect();
+    return () => {
+      return observer.disconnect();
+    };
   }, []);
 
   return (
@@ -66,7 +70,9 @@ function PdfPages({
   const pdf = useDocumentContext()?.pdf;
 
   useEffect(() => {
-    if (!pdf || pageNumber === undefined) return;
+    if (!pdf || pageNumber === undefined) {
+      return;
+    }
     containerRef.current
       ?.querySelector(`[data-page-number="${pageNumber}"]`)
       ?.scrollIntoView({ block: "start" });
@@ -74,13 +80,15 @@ function PdfPages({
 
   return (
     <div ref={containerRef}>
-      {Array.from({ length: pdf ? pdf.numPages : 0 }, (_, index) => (
-        <LazyPage
-          key={`page_${index + 1}`}
-          pageNumber={index + 1}
-          width={width}
-        />
-      ))}
+      {Array.from({ length: pdf ? pdf.numPages : 0 }, (_, index) => {
+        return (
+          <LazyPage
+            key={`page_${index + 1}`}
+            pageNumber={index + 1}
+            width={width}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -102,7 +110,9 @@ function PdfViewer({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
 
     let resizeTimeout: ReturnType<typeof setTimeout>;
     const updateWidth = () => {

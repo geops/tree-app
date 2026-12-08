@@ -14,12 +14,14 @@ import NeutralIcon from "../icons/RecommendationNeutral";
 import PositiveIcon from "../icons/RecommendationPositive";
 import Checkbox from "../ui/Checkbox";
 import Message from "../ui/Message";
-import InfoModal, { TriggerProps } from "../ui/Modal";
+import InfoModal from "../ui/Modal";
 import Table from "../ui/Table";
 
 import TreeTypeList from "./TreeTypeList";
 
 import type { TreeAppLanguage } from "@/i18n/i18next";
+
+import type { TriggerProps } from "../ui/Modal";
 
 const infoBtnClasses =
   "h-12 w-12 p-2 rounded-full border-2 border-primary-500 bg-white text-primary-500 outline-2 outline-white hover:outline";
@@ -62,14 +64,30 @@ function Recommendation({
   sameAltitudinalZone: boolean;
 }) {
   const { i18n, t } = useTranslation();
-  const setFuture = useStore((state) => state.setFuture);
-  const activeProfile = useStore((state) => state.activeProfile);
-  const latinActive = useStore((state) => state.latinActive);
-  const setLatinActive = useStore((state) => state.setLatinActive);
-  const projectionResult = useStore((state) => state.projectionResult);
-  const projectionMode = useStore((state) => state.projectionMode);
-  const location = useStore((state) => state.location);
-  const future = useStore((state) => state.future);
+  const setFuture = useStore((state) => {
+    return state.setFuture;
+  });
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const latinActive = useStore((state) => {
+    return state.latinActive;
+  });
+  const setLatinActive = useStore((state) => {
+    return state.setLatinActive;
+  });
+  const projectionResult = useStore((state) => {
+    return state.projectionResult;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const future = useStore((state) => {
+    return state.future;
+  });
 
   const r = useMemo(() => {
     return getRecommendation(
@@ -225,9 +243,9 @@ function Recommendation({
       <div className="my-2 mt-5 flex justify-end">
         <ExportButton
           className="bg-primary-700"
-          onClick={() =>
-            exportRecommendation(i18n.language as TreeAppLanguage, t)
-          }
+          onClick={() => {
+            return exportRecommendation(i18n.language as TreeAppLanguage, t);
+          }}
         >
           {t("export.exportRecommendation")}
         </ExportButton>

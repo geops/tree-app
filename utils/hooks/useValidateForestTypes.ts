@@ -1,7 +1,9 @@
 import useStore from "@/store";
 
 export const useValidateForestTypes = <T>(codes = [], activeProfile = "ch") => {
-  const treeClient = useStore((state) => state.treeClient);
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   // @ts-expect-error fix using generic type later
   return codes.reduce((forestTypes, code) => {
     try {

@@ -1,7 +1,13 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import intersection from "lodash.intersection";
 
+import { getProfilePrefix } from "../utils";
 import {
+  altitudinalZoneForestEcoregionLookup,
+  aspectLookup,
+  slopeLookup,
+} from "../utils/lookups";
+
+import type {
   AltitudinalZoneCode,
   Ecogram,
   ForestEcoregionCode,
@@ -14,21 +20,20 @@ import {
   TypesRecord,
   YesNoUnknown,
 } from "../types";
-import { getProfilePrefix } from "../utils";
-import {
-  altitudinalZoneForestEcoregionLookup,
-  aspectLookup,
-  slopeLookup,
-} from "../utils/lookups";
 
-import TreeClient from ".";
+import type TreeClient from ".";
 
-const isTruthyNumberOrZero = (value: null | number | undefined) =>
-  value !== null &&
-  value !== undefined &&
-  (!Number.isNaN(value) || value === 0);
+const isTruthyNumberOrZero = (value: null | number | undefined) => {
+  return (
+    value !== null &&
+    value !== undefined &&
+    (!Number.isNaN(value) || value === 0)
+  );
+};
 
-const by12 = (value?: number): boolean => [1, 2].includes(value!);
+const by12 = (value?: number): boolean => {
+  return [1, 2].includes(value!);
+};
 
 function byYesNoUnknown(value?: number, condition?: YesNoUnknown): boolean {
   if (condition === "yes") {
@@ -83,22 +88,32 @@ function locate(
     silverFirArea?: SilverFirAreaCode[];
     treeType?: string[];
   } = {
-    forestEcoregion: forestEcoregionCodes.map((f) => f.code),
+    forestEcoregion: forestEcoregionCodes.map((f) => {
+      return f.code;
+    }),
   };
   const { altitudinalZone, forestEcoregion, silverFirArea } = location;
-  const locationsByFe = locations.filter(
-    (l) => l.forestecoregion === forestEcoregion,
-  );
+  const locationsByFe = locations.filter((l) => {
+    return l.forestecoregion === forestEcoregion;
+  });
   if (locationsByFe.length) {
-    options.altitudinalZone = locationsByFe.map((lfe) => lfe.altitudinalzone);
-    const locationsByAz = locationsByFe.filter(
-      (lfe) => lfe.altitudinalzone === altitudinalZone,
-    );
+    options.altitudinalZone = locationsByFe.map((lfe) => {
+      return lfe.altitudinalzone;
+    });
+    const locationsByAz = locationsByFe.filter((lfe) => {
+      return lfe.altitudinalzone === altitudinalZone;
+    });
     if (locationsByAz.length) {
-      options.silverFirArea = locationsByAz.map((lfeaz) => lfeaz.silverfirarea);
+      options.silverFirArea = locationsByAz.map((lfeaz) => {
+        return lfeaz.silverfirarea;
+      });
       const lfeazs =
-        locationsByAz.find((lfeaz) => lfeaz.silverfirarea === silverFirArea) ??
-        locationsByAz.find((lfeaz) => lfeaz.silverfirarea === "unknown");
+        locationsByAz.find((lfeaz) => {
+          return lfeaz.silverfirarea === silverFirArea;
+        }) ??
+        locationsByAz.find((lfeaz) => {
+          return lfeaz.silverfirarea === "unknown";
+        });
 
       if (lfeazs?.ecogramid) {
         const { data: ecograms } = this.executeQuery<Ecogram>(
@@ -115,9 +130,11 @@ function locate(
       altitudinalZoneForestEcoregionLookup[forestEcoregion][altitudinalZone]
         ?.split(".")
         .map(Number) ?? [];
-    forestTypes = forestTypes.filter((ft) =>
-      by12(ft.altitudinalzoneforestecoregion?.[regionIndex]?.[zoneIndex]),
-    );
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(
+        ft.altitudinalzoneforestecoregion?.[regionIndex]?.[zoneIndex],
+      );
+    });
   }
 
   const indicatorTableName = this.getResolvedTableName("indicator", profile);
@@ -125,12 +142,16 @@ function locate(
     `select * from ${indicatorTableName}`,
   );
   if (location.indicators && location.indicators.length > 0) {
-    const indicatorsForestTypes = location.indicators.map(
-      (li) => indicators?.find((it) => it.code === li)?.foresttypes,
-    );
-    forestTypes = forestTypes.filter((ft) =>
-      indicatorsForestTypes.every((ift) => ift?.includes(ft.code)),
-    );
+    const indicatorsForestTypes = location.indicators.map((li) => {
+      return indicators?.find((it) => {
+        return it.code === li;
+      })?.foresttypes;
+    });
+    forestTypes = forestTypes.filter((ft) => {
+      return indicatorsForestTypes.every((ift) => {
+        return ift?.includes(ft.code);
+      });
+    });
   }
 
   const treeTypeTableName = this.getResolvedTableName("treetype", profile);
@@ -138,109 +159,169 @@ function locate(
     `select * from ${treeTypeTableName}`,
   );
   if (location.treeTypes && location.treeTypes.length > 0) {
-    const treeTypesForestTypes = location.treeTypes.map(
-      (ltt) => treeTypes.find((ttt) => ttt.code === ltt)?.foresttypes,
-    );
-    forestTypes = forestTypes.filter((ft) =>
-      treeTypesForestTypes.every((ttft) => ttft?.includes(ft.code)),
-    );
+    const treeTypesForestTypes = location.treeTypes.map((ltt) => {
+      return treeTypes.find((ttt) => {
+        return ttt.code === ltt;
+      })?.foresttypes;
+    });
+    forestTypes = forestTypes.filter((ft) => {
+      return treeTypesForestTypes.every((ttft) => {
+        return ttft?.includes(ft.code);
+      });
+    });
   }
   if (location.coniferTreeHeightMax) {
-    forestTypes = forestTypes.filter(
-      (ft) =>
+    forestTypes = forestTypes.filter((ft) => {
+      return (
         ft.height &&
         location.coniferTreeHeightMax &&
-        ft.height[0] >= location.coniferTreeHeightMax,
-    );
+        ft.height[0] >= location.coniferTreeHeightMax
+      );
+    });
   }
   if (location.deciduousTreeHeightMax) {
-    forestTypes = forestTypes.filter(
-      (ft) =>
+    forestTypes = forestTypes.filter((ft) => {
+      return (
         ft.height &&
         location.deciduousTreeHeightMax &&
-        ft.height[1] >= location.deciduousTreeHeightMax,
-    );
+        ft.height[1] >= location.deciduousTreeHeightMax
+      );
+    });
   }
   if (location.carbonateFine) {
-    forestTypes = forestTypes.filter(
-      (ft) =>
+    forestTypes = forestTypes.filter((ft) => {
+      return (
         isTruthyNumberOrZero(ft.carbonate?.[0]) &&
-        byYesNoUnknown(ft.carbonate?.[0], location.carbonateFine),
-    );
+        byYesNoUnknown(ft.carbonate?.[0], location.carbonateFine)
+      );
+    });
   }
   if (location.carbonateRock) {
-    forestTypes = forestTypes.filter(
-      (ft) =>
+    forestTypes = forestTypes.filter((ft) => {
+      return (
         isTruthyNumberOrZero(ft?.carbonate?.[1]) &&
-        byYesNoUnknown(ft?.carbonate?.[1], location.carbonateRock),
-    );
+        byYesNoUnknown(ft?.carbonate?.[1], location.carbonateRock)
+      );
+    });
   }
   if (location.geomorphologyRockBand) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[0]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[0]);
+    });
   }
   if (location.geomorphologyBlockyRockyStrong) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[1]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[1]);
+    });
   }
   if (location.geomorphologyBlockyRockyLittle) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[2]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[2]);
+    });
   }
   if (location.geomorphologyLimestonePavement) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[3]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[3]);
+    });
   }
   if (location.geomorphologyRocksModeratelyMoved) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[4]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[4]);
+    });
   }
   if (location.geomorphologyRocksStronglyMoved) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[5]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[5]);
+    });
   }
   if (location.geomorphologyRocksStabilised) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.geomorphology?.[6]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.geomorphology?.[6]);
+    });
   }
   if (location.reliefTypeCentralSlope) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.relieftype?.[0]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.relieftype?.[0]);
+    });
   }
   if (location.reliefTypeHollow) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.relieftype?.[1]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.relieftype?.[1]);
+    });
   }
   if (location.reliefTypeDome) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.relieftype?.[2]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.relieftype?.[2]);
+    });
   }
   if (location.reliefTypePlateau) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.relieftype?.[3]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.relieftype?.[3]);
+    });
   }
   if (location.reliefTypeSteep) {
-    forestTypes = forestTypes.filter((ft) => by12(ft.relieftype?.[4]));
+    forestTypes = forestTypes.filter((ft) => {
+      return by12(ft.relieftype?.[4]);
+    });
   }
   if (location.aspects) {
-    forestTypes = forestTypes.filter((ft) =>
-      location.aspects?.some((la) =>
-        by12(ft.aspect?.[aspectLookup.findIndex((al) => al === la)]),
-      ),
-    );
+    forestTypes = forestTypes.filter((ft) => {
+      return location.aspects?.some((la) => {
+        return by12(
+          ft.aspect?.[
+            aspectLookup.findIndex((al) => {
+              return al === la;
+            })
+          ],
+        );
+      });
+    });
   }
   if (location.slopes) {
-    forestTypes = forestTypes.filter((ft) =>
-      location.slopes?.some((ls) =>
-        by12(ft.slope?.[slopeLookup.findIndex((sl) => sl === ls)]),
-      ),
-    );
+    forestTypes = forestTypes.filter((ft) => {
+      return location.slopes?.some((ls) => {
+        return by12(
+          ft.slope?.[
+            slopeLookup.findIndex((sl) => {
+              return sl === ls;
+            })
+          ],
+        );
+      });
+    });
   }
   if (location.groups) {
-    forestTypes = forestTypes.filter((ft) =>
-      location.groups?.some((g: TreeLocationGroup) => ft[`group_${g}`]),
-    );
+    forestTypes = forestTypes.filter((ft) => {
+      return location.groups?.some((g: TreeLocationGroup) => {
+        return ft[`group_${g}`];
+      });
+    });
   }
-  const allForestTypes = forestTypes.map((ft) => ft.code);
-  const byForestTypes = (item: TypesRecord) =>
-    intersection(item.foresttypes, allForestTypes).length > 0;
+  const allForestTypes = forestTypes.map((ft) => {
+    return ft.code;
+  });
+  const byForestTypes = (item: TypesRecord) => {
+    return intersection(item.foresttypes, allForestTypes).length > 0;
+  };
 
-  options.indicator = indicators.filter(byForestTypes).map((i) => i.code);
-  options.treeType = treeTypes.filter(byForestTypes).map((tt) => tt.code);
+  options.indicator = indicators.filter(byForestTypes).map((i) => {
+    return i.code;
+  });
+  options.treeType = treeTypes.filter(byForestTypes).map((tt) => {
+    return tt.code;
+  });
 
-  const getForestTypesByGroup = (group: TreeLocationGroup) =>
-    !location.groups || location.groups.includes(group)
-      ? forestTypes.filter((ft) => ft[`group_${group}`]).map((ft) => ft.code)
+  const getForestTypesByGroup = (group: TreeLocationGroup) => {
+    return !location.groups || location.groups.includes(group)
+      ? forestTypes
+          .filter((ft) => {
+            return ft[`group_${group}`];
+          })
+          .map((ft) => {
+            return ft.code;
+          })
       : [];
+  };
 
   const forestTypesByGroup = {
     main: getForestTypesByGroup("main"),
@@ -263,7 +344,7 @@ function locate(
     ecogram: ecogram?.length ? ecogram : [],
     forestTypes: forestTypesByGroup,
     options,
-  } as LocateResult;
+  };
 }
 
 export default locate;

@@ -46,7 +46,9 @@ export default function Dialog({
         <div className="relative flex max-h-[98vh] flex-col overflow-auto">
           <CloseButton
             className="absolute right-1 top-1 h-10 w-10 p-2 text-gray-700"
-            onClick={() => onClose?.()}
+            onClick={() => {
+              return onClose?.();
+            }}
             title={t("app.close")}
           >
             <XMarkIcon />
@@ -85,7 +87,9 @@ export default function Dialog({
       as="div"
       className={`relative z-50 h-full w-full focus:outline-none`}
       data-testid="dialog"
-      onClose={() => onClose?.()}
+      onClose={() => {
+        return onClose?.();
+      }}
       open={open}
       unmount={unmount}
       {...otherProps}

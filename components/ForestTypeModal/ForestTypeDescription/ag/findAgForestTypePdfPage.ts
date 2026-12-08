@@ -11,29 +11,40 @@ async function findAgForestTypePdfPage(
   signal: AbortSignal,
 ): Promise<number | undefined> {
   const searchCode = code.trim();
-  if (!searchCode) return undefined;
+  if (!searchCode) {
+    return undefined;
+  }
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
-    if (signal.aborted) return undefined;
+    if (signal.aborted) {
+      return undefined;
+    }
     const page = await pdf.getPage(pageNumber);
     try {
-      if (signal.aborted) return undefined;
+      if (signal.aborted) {
+        return undefined;
+      }
       const { items } = await page.getTextContent();
-      if (signal.aborted) return undefined;
-      const textItems = items.filter((item) => "str" in item);
-      const introduction = textItems.find(
-        (item) => item.str.trim() === "Eindruck/Waldbild",
-      );
+      if (signal.aborted) {
+        return undefined;
+      }
+      const textItems = items.filter((item) => {
+        return "str" in item;
+      });
+      const introduction = textItems.find((item) => {
+        return item.str.trim() === "Eindruck/Waldbild";
+      });
 
       // Ignore chart references and match the larger description heading.
       if (
         introduction &&
-        textItems.some(
-          (item) =>
+        textItems.some((item) => {
+          return (
             item.str.trim() === searchCode &&
             item.height > introduction.height &&
-            item.transform[5] > introduction.transform[5],
-        )
+            item.transform[5] > introduction.transform[5]
+          );
+        })
       ) {
         return pageNumber;
       }

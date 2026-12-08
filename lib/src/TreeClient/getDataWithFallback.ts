@@ -1,4 +1,4 @@
-import TreeClient from "../TreeClient";
+import type TreeClient from "../TreeClient";
 
 function getDataWithFallback<T>(
   this: TreeClient,
@@ -12,7 +12,7 @@ function getDataWithFallback<T>(
       throw new Error(`No data for query: ${query}`);
     }
     dataa = data;
-  } catch (error) {
+  } catch {
     const { data } = this.executeQuery<T>(fallbackQuery);
     if (!data?.length) {
       throw new Error(`No data for query: ${fallbackQuery}`);

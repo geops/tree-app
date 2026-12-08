@@ -1,6 +1,6 @@
-import { Coordinate } from "ol/coordinate";
+import type { Coordinate } from "ol/coordinate";
 
-import { profiles } from ".";
+import type { profiles } from ".";
 
 export type ForestEcoregionCode =
   | "1"

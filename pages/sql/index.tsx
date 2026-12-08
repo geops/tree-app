@@ -10,12 +10,16 @@ import type { QueryExecResult } from "sql.js";
 export type DatabaseExecResult = null | QueryExecResult[] | undefined;
 
 const getQueryParam = () => {
-  if (getIsSSR()) return "";
+  if (getIsSSR()) {
+    return "";
+  }
   return new URLSearchParams(window.location.search).get("query") ?? "";
 };
 
 const setQueryParam = (query: string) => {
-  if (getIsSSR()) return;
+  if (getIsSSR()) {
+    return;
+  }
   const params = new URLSearchParams(window.location.search);
   if (query) {
     params.set("query", query);
@@ -37,11 +41,13 @@ const ResultTable = ({ columns, values }: QueryExecResult) => {
     <table>
       <thead>
         <tr>
-          {columns.map((columnName) => (
-            <td className="border bg-gray-100 px-1 py-2" key={columnName}>
-              <strong>{columnName}</strong>
-            </td>
-          ))}
+          {columns.map((columnName) => {
+            return (
+              <td className="border bg-gray-100 px-1 py-2" key={columnName}>
+                <strong>{columnName}</strong>
+              </td>
+            );
+          })}
         </tr>
       </thead>
 
@@ -50,15 +56,19 @@ const ResultTable = ({ columns, values }: QueryExecResult) => {
           (
             row, // values is an array of arrays representing the results of the query
             rowIndex,
-          ) => (
-            <tr key={rowIndex}>
-              {row.map((value, cellIndex) => (
-                <td className="border p-2" key={cellIndex}>
-                  {value}
-                </td>
-              ))}
-            </tr>
-          ),
+          ) => {
+            return (
+              <tr key={rowIndex}>
+                {row.map((value, cellIndex) => {
+                  return (
+                    <td className="border p-2" key={cellIndex}>
+                      {value}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          },
         )}
       </tbody>
     </table>
@@ -66,7 +76,9 @@ const ResultTable = ({ columns, values }: QueryExecResult) => {
 };
 
 export default function SqlJsPage() {
-  const tc = useStore((state) => state.treeClient);
+  const tc = useStore((state) => {
+    return state.treeClient;
+  });
   const [queryResults, setQueryResults] = useState<DatabaseExecResult>(null);
   const [queryString, setQueryString] = useState<string>(getQueryParam);
   const [error, setError] = useState<null | string>(null);
@@ -146,13 +158,15 @@ export default function SqlJsPage() {
       )}
       <pre className="w-full overflow-y-auto">
         {queryResults
-          ? queryResults.map((execResult: QueryExecResult, rIndex: number) => (
-              <ResultTable
-                columns={execResult.columns}
-                key={rIndex}
-                values={execResult.values}
-              />
-            ))
+          ? queryResults.map((execResult: QueryExecResult, rIndex: number) => {
+              return (
+                <ResultTable
+                  columns={execResult.columns}
+                  key={rIndex}
+                  values={execResult.values}
+                />
+              );
+            })
           : ""}
       </pre>
     </div>

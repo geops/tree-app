@@ -13,18 +13,28 @@ import type { ButtonGroupItem } from "../ui/ButtonGroup";
 
 function SilverFirAreaField() {
   const { i18n, t } = useTranslation();
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
-  const treeClient = useStore((state) => state.treeClient);
-  const projectionMode = useStore((state) => state.projectionMode);
-  const { options } = useStore((state) =>
-    state.projectionMode === "m"
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const { options } = useStore((state) => {
+    return state.projectionMode === "m"
       ? state.projectionResult?.extreme
-      : state.projectionResult.form,
-  );
+      : state.projectionResult.form;
+  });
 
   const items: ButtonGroupItem[] = useMemo(() => {
-    if (projectionMode === "m" || !options.silverFirArea?.length) return [];
+    if (projectionMode === "m" || !options.silverFirArea?.length) {
+      return [];
+    }
     const silverFirAreaOpts = treeClient.getTypes<{
       code: SilverFirAreaCode;
       de?: string;
@@ -33,7 +43,11 @@ function SilverFirAreaField() {
       "silverfirarea",
       ["code", i18n.language],
       {
-        code: `IN (${options.silverFirArea.map((ft) => `'${ft}'`).join(", ")})`,
+        code: `IN (${options.silverFirArea
+          .map((ft) => {
+            return `'${ft}'`;
+          })
+          .join(", ")})`,
       },
       "ORDER BY code DESC",
     );
@@ -45,7 +59,9 @@ function SilverFirAreaField() {
             : opt.code === "unknown",
           // className: "w-full sm:w-auto",
           label: opt[i18n.language as TreeAppLanguage],
-          onClick: () => setFormLocation({ silverFirArea: opt.code }),
+          onClick: () => {
+            return setFormLocation({ silverFirArea: opt.code });
+          },
         };
       }) ?? []
     );
@@ -58,7 +74,9 @@ function SilverFirAreaField() {
     projectionMode,
   ]);
 
-  if (projectionMode === "m" || items.length <= 1) return null;
+  if (projectionMode === "m" || items.length <= 1) {
+    return null;
+  }
 
   return <ButtonGroup items={items} label={t("silverFirArea.label")} />;
 }

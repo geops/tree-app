@@ -7,9 +7,13 @@ import ButtonGroup from "./ui/ButtonGroup";
 
 function LanguageButtonGroup({ fullWidth = false }: { fullWidth?: boolean }) {
   const { i18n, t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
 
-  if (langOverrides[activeProfile]) return null;
+  if (langOverrides[activeProfile]) {
+    return null;
+  }
 
   return (
     <ButtonGroup
@@ -18,13 +22,17 @@ function LanguageButtonGroup({ fullWidth = false }: { fullWidth?: boolean }) {
           active: i18n.language === "de",
           className: fullWidth ? "flex-1" : "min-w-24",
           label: "deutsch",
-          onClick: () => void i18n.changeLanguage("de"),
+          onClick: () => {
+            return void i18n.changeLanguage("de");
+          },
         },
         {
           active: i18n.language === "fr",
           className: fullWidth ? "flex-1" : "min-w-24",
           label: "français",
-          onClick: () => void i18n.changeLanguage("fr"),
+          onClick: () => {
+            return void i18n.changeLanguage("fr");
+          },
         },
       ]}
       label={t("app.language")}

@@ -19,25 +19,34 @@ function ProjectionResult({
   scenarios?: Scenario[];
 }) {
   const { t } = useTranslation();
-  const location = useStore((state) => state.location);
-  const mapLocation = useStore((state) => state.mapLocation);
-  const { options } = useStore((state) =>
-    state.projectionMode === "m"
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
+  const { options } = useStore((state) => {
+    return state.projectionMode === "m"
       ? state.projectionResult?.extreme
-      : state.projectionResult.form,
-  );
+      : state.projectionResult.form;
+  });
 
   const showResult = location.altitudinalZone && location.forestType;
-  if (!showResult) return null;
+  if (!showResult) {
+    return null;
+  }
 
   const showScenarios = sameAltitudinalZone || scenarios.length > 1;
   const checkField =
     showScenarios === false &&
-    checkFields.find(
-      (field) =>
+    checkFields.find((field) => {
+      return (
         Array.isArray(options[field]) &&
-        options[field].filter((o) => o !== "unknown").length > 0,
-    );
+        options[field].filter((o) => {
+          return o !== "unknown";
+        }).length > 0
+      );
+    });
   return (
     <div className="relative z-40 mt-8 grow bg-primary-500 shadow-[0_0_20px_#777]">
       {showScenarios ? (

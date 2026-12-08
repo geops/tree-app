@@ -1,4 +1,10 @@
 import {
+  primaryProjectionFields as primaryFields,
+  secondaryProjectionFields as secondaryFields,
+} from "../utils";
+import { validateFieldValue } from "../utils";
+
+import type {
   Location,
   ProjectionQueryResult,
   ProjectOptionKey,
@@ -6,13 +12,8 @@ import {
   ProjectResult,
   TreeAppProfile,
 } from "../types";
-import {
-  primaryProjectionFields as primaryFields,
-  secondaryProjectionFields as secondaryFields,
-} from "../utils";
-import { validateFieldValue } from "../utils";
 
-import TreeClient from ".";
+import type TreeClient from ".";
 
 function reduceProjections(
   this: TreeClient,
@@ -53,7 +54,11 @@ function reduceProjections(
     `select * from ${tableName}`,
   );
 
-  if (primaryFields.every((field) => location[field])) {
+  if (
+    primaryFields.every((field) => {
+      return location[field];
+    })
+  ) {
     // Only run projection once all primary fields are defined
     const queryStringWithSecondaryFields = secondaryFields.reduce(
       (acc, fieldName: ProjectOptionKey) => {

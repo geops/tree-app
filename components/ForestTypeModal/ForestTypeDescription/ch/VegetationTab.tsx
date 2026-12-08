@@ -1,8 +1,7 @@
-import { ReactNode, useCallback, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import Table from "@/components/ui/Table";
-import { TreeAppLanguage } from "@/i18n/i18next";
 import useStore from "@/store";
 import useIsMobile from "@/utils/hooks/useIsMobile";
 
@@ -10,6 +9,9 @@ import type {
   TranslatedTypeRecordLatin,
   VegetationInfo,
 } from "@geops/tree-lib/types";
+import type { ReactNode } from "react";
+
+import type { TreeAppLanguage } from "@/i18n/i18next";
 
 function VegetationTypesList({
   type,
@@ -19,30 +21,36 @@ function VegetationTypesList({
   types: number[];
 }) {
   const { i18n } = useTranslation();
-  const tc = useStore((state) => state.treeClient);
+  const tc = useStore((state) => {
+    return state.treeClient;
+  });
 
-  const getTypeInfo = useCallback(
-    () =>
-      (typeCode: number): null | TranslatedTypeRecordLatin => {
-        if (!typeCode || !type) return null;
+  const getTypeInfo = useCallback(() => {
+    return (typeCode: number): null | TranslatedTypeRecordLatin => {
+      if (!typeCode || !type) {
+        return null;
+      }
 
-        return (
-          tc.getTypes<TranslatedTypeRecordLatin>(`${type}`, undefined, {
-            code: `= '${typeCode}'`,
-          })?.[0] ?? null
-        );
-      },
-    [type, tc],
-  );
+      return (
+        tc.getTypes<TranslatedTypeRecordLatin>(`${type}`, undefined, {
+          code: `= '${typeCode}'`,
+        })?.[0] ?? null
+      );
+    };
+  }, [type, tc]);
 
-  const infos = useMemo(() => types.map(getTypeInfo()), [getTypeInfo, types]);
+  const infos = useMemo(() => {
+    return types.map(getTypeInfo());
+  }, [getTypeInfo, types]);
 
   return (
     <>
       {infos.length ? (
         infos
           .map((i) => {
-            if (!i) return null;
+            if (!i) {
+              return null;
+            }
             const { code, [i18n.language as TreeAppLanguage]: name, la } = i;
             return (
               <span key={code}>
@@ -76,19 +84,21 @@ export interface VegetationTabProps {
 
 function VegetationTab({ data }: VegetationTabProps) {
   const { i18n, t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
-  const treeClient = useStore((state) => state.treeClient);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   const isMobile = useIsMobile();
 
-  const [t1, t2, t3] = useMemo(
-    () =>
-      treeClient.getVegetationList(
-        { forestType: data.code },
-        undefined,
-        activeProfile,
-      ),
-    [data.code, treeClient, activeProfile],
-  );
+  const [t1, t2, t3] = useMemo(() => {
+    return treeClient.getVegetationList(
+      { forestType: data.code },
+      undefined,
+      activeProfile,
+    );
+  }, [data.code, treeClient, activeProfile]);
 
   const vegetationInfo = useMemo(() => {
     return treeClient.getVegetation({

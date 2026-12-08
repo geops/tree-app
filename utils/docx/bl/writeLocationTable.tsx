@@ -35,8 +35,12 @@ const writeLocationTable = async (
     : null;
   const terrainImageBlob = terrainImagePath
     ? await fetch(terrainImagePath)
-        .then((response) => response.blob())
-        .then((blob) => blob.arrayBuffer())
+        .then((response) => {
+          return response.blob();
+        })
+        .then((blob) => {
+          return blob.arrayBuffer();
+        })
     : null;
   const terrainImage = validateImage(terrainImageBlob, terrainImageHtml)
     ? createPng(
@@ -114,13 +118,12 @@ const writeLocationTable = async (
     ),
     getLocationTableRow(
       "Übergänge zu",
-      transitions?.map(
-        (ft) =>
-          new Paragraph({
-            style: "main-20",
-            text: `${ft.code} - ${ft.de}`,
-          }),
-      ),
+      transitions?.map((ft) => {
+        return new Paragraph({
+          style: "main-20",
+          text: `${ft.code} - ${ft.de}`,
+        });
+      }),
     ),
     getLocationTableRow("Höhenverbreitung", data.heightdispersion),
     getLocationTableRow("Standort", data.location),

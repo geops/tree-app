@@ -1,4 +1,4 @@
-import { IconProps } from "@/utils/types/definitions";
+import type { IconProps } from "@/utils/types/definitions";
 
 function EarthExtreme({ className, color = "currentColor" }: IconProps) {
   return (

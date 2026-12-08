@@ -28,7 +28,9 @@ function ScenarioButton({
   const { t } = useTranslation();
   const content = getScenarioButtonContent(name, t);
 
-  if (!projection.altitudinalZone || !projection.forestType) return null;
+  if (!projection.altitudinalZone || !projection.forestType) {
+    return null;
+  }
 
   return (
     <Button
@@ -49,24 +51,32 @@ function ScenarioButton({
 function Scenarios({ scenarios }: { scenarios?: Scenario[] }) {
   const [showModal, setShowModal] = useState(false);
 
-  if (!scenarios?.length) return null;
+  if (!scenarios?.length) {
+    return null;
+  }
 
   return (
     <div className="flex items-stretch bg-primary-600 p-5">
-      {scenarios?.map((scenario, index) => (
-        <Fragment key={scenario.name}>
-          {index ? (
-            <ChevronRightIcon className="h-10 w-10 self-center text-primary-300" />
-          ) : null}
-          <ScenarioButton
-            name={scenario.name}
-            onClick={() => setShowModal(true)}
-            projection={scenario.projection}
-          />
-        </Fragment>
-      ))}
+      {scenarios?.map((scenario, index) => {
+        return (
+          <Fragment key={scenario.name}>
+            {index ? (
+              <ChevronRightIcon className="h-10 w-10 self-center text-primary-300" />
+            ) : null}
+            <ScenarioButton
+              name={scenario.name}
+              onClick={() => {
+                return setShowModal(true);
+              }}
+              projection={scenario.projection}
+            />
+          </Fragment>
+        );
+      })}
       <ScenariosModal
-        onClose={() => setShowModal(false)}
+        onClose={() => {
+          return setShowModal(false);
+        }}
         open={showModal}
         scenarios={scenarios}
       />

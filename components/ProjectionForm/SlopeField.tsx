@@ -13,17 +13,25 @@ import type { ButtonGroupItem } from "../ui/ButtonGroup";
 
 function SlopeField() {
   const { i18n, t } = useTranslation();
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
-  const treeClient = useStore((state) => state.treeClient);
-  const { options } = useStore((state) =>
-    state.projectionMode === "m"
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const { options } = useStore((state) => {
+    return state.projectionMode === "m"
       ? state.projectionResult?.extreme
-      : state.projectionResult.form,
-  );
+      : state.projectionResult.form;
+  });
 
   const items: ButtonGroupItem[] = useMemo(() => {
-    if (!options.slope?.length) return [];
+    if (!options.slope?.length) {
+      return [];
+    }
     const slopeOpts = treeClient.getTypes<{
       code: SlopeCode;
       de?: string;
@@ -32,7 +40,11 @@ function SlopeField() {
       "slope",
       ["code", i18n.language],
       {
-        code: `IN (${options.slope.map((ft) => `'${ft}'`).join(", ")})`,
+        code: `IN (${options.slope
+          .map((ft) => {
+            return `'${ft}'`;
+          })
+          .join(", ")})`,
       },
       "ORDER BY code DESC",
     );
@@ -43,7 +55,9 @@ function SlopeField() {
             ? formLocation?.slope === opt.code
             : opt.code === "unknown",
           label: opt[i18n.language as TreeAppLanguage],
-          onClick: () => setFormLocation({ slope: opt.code }),
+          onClick: () => {
+            return setFormLocation({ slope: opt.code });
+          },
         };
       }) ?? []
     );
@@ -55,7 +69,9 @@ function SlopeField() {
     treeClient,
   ]);
 
-  if (items.length <= 1) return null;
+  if (items.length <= 1) {
+    return null;
+  }
 
   return <ButtonGroup items={items} label={t("slope.label")} />;
 }

@@ -11,7 +11,9 @@ import Label from "./ui/Label";
 
 function useIsInfoActive() {
   const cantonalForestType = useCantonalForestType();
-  const activeProfile = useStore((state) => state.activeProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const hasPdf = useHasPdf(
     cantonalForestType && getForestTypePdfUrl(cantonalForestType),
     [activeProfile],
@@ -21,13 +23,15 @@ function useIsInfoActive() {
 
 function CantonalForestType() {
   const { t } = useTranslation();
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
   const cantonalForestType = useCantonalForestType();
   const isInfoActive = useIsInfoActive();
 
-  if (!cantonalForestType) return null;
+  if (!cantonalForestType) {
+    return null;
+  }
 
   return (
     <Field className="flex flex-col">
@@ -37,7 +41,9 @@ function CantonalForestType() {
           circle={false}
           className="h-8 w-8 rounded bg-primary-500 text-white hover:bg-primary-200 hover:text-white"
           disabled={!isInfoActive}
-          onClick={() => setForestTypeDescription(cantonalForestType)}
+          onClick={() => {
+            return setForestTypeDescription(cantonalForestType);
+          }}
         />
         <h4 className="text-primary-500">{cantonalForestType}</h4>
       </div>
