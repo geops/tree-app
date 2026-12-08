@@ -179,7 +179,9 @@ function useUpdateMapFeatures(selectFeature: () => void) {
     const source = userLocationsLayer.getSource()!;
     source.clear();
 
-    const flatPoints = userLocations && Object.values(userLocations).flat();
+    const flatPoints = Object.values(userLocations).flatMap((points) => {
+      return points ?? [];
+    });
 
     if (flatPoints?.length) {
       const feats = flatPoints.map((point) => {
