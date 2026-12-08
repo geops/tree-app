@@ -3,7 +3,6 @@ import { Field } from "@headlessui/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TreeAppLanguage } from "@/i18n/i18next";
 import useStore from "@/store";
 
 import InfoButton from "../ui/InfoButton";
@@ -11,14 +10,22 @@ import Label from "../ui/Label";
 
 import type { ForestType } from "@geops/tree-lib/types";
 
+import type { TreeAppLanguage } from "@/i18n/i18next";
+
 function CantonalTransitionField() {
   const { i18n, t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
-  const location = useStore((state) => state.location);
-  const treeClient = useStore((state) => state.treeClient);
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
 
   const cantonalTransitionForestTypes = useMemo(() => {
     try {
@@ -31,7 +38,13 @@ function CantonalTransitionField() {
         ? treeClient.getTypes<ForestType>(
             `${activeProfile}_foresttype`,
             ["code", i18n.language],
-            { code: `IN (${mappedFts.map((ft) => `'${ft}'`).join(", ")}` },
+            {
+              code: `IN (${mappedFts
+                .map((ft) => {
+                  return `'${ft}'`;
+                })
+                .join(", ")}`,
+            },
           )
         : [];
     } catch {
@@ -45,7 +58,9 @@ function CantonalTransitionField() {
     i18n.language,
   ]);
 
-  if (!cantonalTransitionForestTypes?.length) return null;
+  if (!cantonalTransitionForestTypes?.length) {
+    return null;
+  }
 
   return (
     <Field>
@@ -58,10 +73,12 @@ function CantonalTransitionField() {
               circle={false}
               className="h-8 w-8 rounded bg-primary-500 text-white hover:bg-primary-200 hover:text-white"
               disabled
-              onClick={() => setForestTypeDescription(code)}
+              onClick={() => {
+                return setForestTypeDescription(code);
+              }}
             />
             <span>{`${code}${name ? " - " : ""}`}</span>
-            <span>{name ? name : ""}</span>
+            <span>{name ?? ""}</span>
           </div>
         );
       })}

@@ -24,13 +24,17 @@ import type { Location } from "@geops/tree-lib/types";
 
 function LocationForm() {
   const { t } = useTranslation();
-  const formLocation = useStore((state) => state.formLocation);
-  const setFormLocation = useStore((state) => state.setFormLocation);
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
   const hasFilters =
     intersection(
-      Object.keys(formLocation).filter(
-        (key): key is keyof Location => !!formLocation[key as keyof Location],
-      ),
+      Object.keys(formLocation).filter((key): key is keyof Location => {
+        return !!formLocation[key as keyof Location];
+      }),
       filterFields,
     )?.length > 0;
 
@@ -98,10 +102,9 @@ function LocationForm() {
           <Button
             className="my-4"
             onClick={() => {
-              const rfl = filterFields.reduce(
-                (l, f) => ({ ...l, [f]: "" }),
-                {},
-              );
+              const rfl = filterFields.reduce((l, f) => {
+                return { ...l, [f]: "" };
+              }, {});
               setFormLocation(rfl);
             }}
           >

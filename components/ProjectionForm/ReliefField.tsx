@@ -13,17 +13,25 @@ import type { ButtonGroupItem } from "../ui/ButtonGroup";
 
 function ReliefField() {
   const { i18n, t } = useTranslation();
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
-  const treeClient = useStore((state) => state.treeClient);
-  const { options } = useStore((state) =>
-    state.projectionMode === "m"
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const { options } = useStore((state) => {
+    return state.projectionMode === "m"
       ? state.projectionResult?.extreme
-      : state.projectionResult.form,
-  );
+      : state.projectionResult.form;
+  });
 
   const items: ButtonGroupItem[] = useMemo(() => {
-    if (!options.relief?.length) return [];
+    if (!options.relief?.length) {
+      return [];
+    }
     const reliefOpts = treeClient.getTypes<{
       code: ReliefCode;
       de?: string;
@@ -32,7 +40,11 @@ function ReliefField() {
       "relief",
       ["code", i18n.language],
       {
-        code: `IN (${options.relief.map((ft) => `'${ft}'`).join(", ")})`,
+        code: `IN (${options.relief
+          .map((ft) => {
+            return `'${ft}'`;
+          })
+          .join(", ")})`,
       },
       "ORDER BY code DESC",
     );
@@ -44,7 +56,9 @@ function ReliefField() {
             ? formLocation?.relief === opt.code
             : opt.code === "unknown",
           label: opt[i18n.language as TreeAppLanguage],
-          onClick: () => setFormLocation({ relief: opt.code }),
+          onClick: () => {
+            return setFormLocation({ relief: opt.code });
+          },
         };
       }) ?? []
     );
@@ -56,7 +70,9 @@ function ReliefField() {
     treeClient,
   ]);
 
-  if (items.length <= 1) return null;
+  if (items.length <= 1) {
+    return null;
+  }
 
   return <ButtonGroup items={items} label={t("relief.label")} />;
 }

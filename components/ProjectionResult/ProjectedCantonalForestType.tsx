@@ -14,7 +14,9 @@ function ProjectedCantonalForestType({
   forestType,
   ...otherProps
 }: ProjectedCantonalForestTypeProps) {
-  const activeProfile = useStore((state) => state.activeProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
 
   if (activeProfile === "so") {
     return forestType ? (

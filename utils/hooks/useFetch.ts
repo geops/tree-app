@@ -33,7 +33,9 @@ export const useFetch = <T>(
         return Promise.reject(new Error("No URL provided"));
       }
 
-      setState((prev) => ({ ...prev, error: null, isLoading: true }));
+      setState((prev) => {
+        return { ...prev, error: null, isLoading: true };
+      });
 
       // Cache only for GET requests
       if (useCache && method === "GET" && globalCache[fetchUrl]) {
@@ -61,12 +63,14 @@ export const useFetch = <T>(
         setState({ data, error: null, isLoading: false });
         return data;
       } catch (error) {
+        const fetchError =
+          error instanceof Error ? error : new Error(String(error));
         setState({
           data: null,
-          error: (error as Error).message,
+          error: fetchError.message,
           isLoading: false,
         });
-        return Promise.reject(error);
+        return Promise.reject(fetchError);
       }
     },
     [initialUrl, initialOptions],

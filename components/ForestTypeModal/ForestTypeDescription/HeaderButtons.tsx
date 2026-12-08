@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import ExportButton from "@/components/ExportButton";
 import Button from "@/components/ui/Button";
-import { TreeAppLanguage } from "@/i18n/i18next";
 import useStore from "@/store";
 import exportLocationBl from "@/utils/docx/bl/exportLocation";
 import exportLocationLu from "@/utils/docx/lu/exportLocation";
@@ -12,13 +11,20 @@ import getComparisonForestTypes from "../ForestTypeComparison/getComparisonFores
 
 import type { BlForestType, LuForestType } from "@geops/tree-lib/types";
 
+import type { TreeAppLanguage } from "@/i18n/i18next";
+
 function HeaderButtons({ data }: { data: BlForestType | LuForestType }) {
   const { i18n, t } = useTranslation();
-  const setForestTypeComparison = useStore(
-    (state) => state.setForestTypeComparison,
-  );
-  const comparison = useStore((state) => state.forestTypeComparison) || [];
-  const activeProfile = useStore((state) => state.activeProfile);
+  const setForestTypeComparison = useStore((state) => {
+    return state.setForestTypeComparison;
+  });
+  const comparison =
+    useStore((state) => {
+      return state.forestTypeComparison;
+    }) || [];
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
 
   const exportDocx = useCallback(() => {
     return activeProfile === "bl"
@@ -37,15 +43,19 @@ function HeaderButtons({ data }: { data: BlForestType | LuForestType }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-2">
       <Button
-        onClick={() =>
-          setForestTypeComparison(
+        onClick={() => {
+          return setForestTypeComparison(
             getComparisonForestTypes(comparison, data.code),
-          )
-        }
+          );
+        }}
       >
         {t("forestTypeModal.compare")}
       </Button>
-      <ExportButton onClick={() => exportDocx()}>
+      <ExportButton
+        onClick={() => {
+          return exportDocx();
+        }}
+      >
         {t("export.exportForestTypeDescription")}
       </ExportButton>
     </div>

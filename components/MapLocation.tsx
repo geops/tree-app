@@ -1,5 +1,4 @@
 import { useRouter } from "next/router";
-import { Map } from "ol";
 import OLFeature from "ol/Feature";
 import { Point } from "ol/geom";
 import { transform } from "ol/proj";
@@ -18,6 +17,7 @@ import { MapContext } from "./spatial/components/Map";
 import Dialog from "./ui/Dialog";
 
 import type TreeClient from "@geops/tree-lib";
+import type { Map } from "ol";
 import type { Coordinate } from "ol/coordinate";
 import type { FeatureLike } from "ol/Feature";
 import type { EventTypes } from "ol/Observable";
@@ -40,17 +40,19 @@ interface TreeAppGeoJsonFeature extends Omit<FeatureLike, "properties"> {
 const getKey = (sl: string) => {
   const layer = style.layers.find(
     // @ts-expect-error dev
-    (l: TreeAppLayerSpecification) => l["source-layer"] === sl && l.metadata,
+    (l: TreeAppLayerSpecification) => {
+      return l["source-layer"] === sl && l.metadata;
+    },
   );
   return layer?.metadata?.mapping;
 };
 
-const getHasTransition = (code: string): boolean =>
-  code.includes("(") && code.endsWith(")");
+const getHasTransition = (code: string): boolean => {
+  return code.includes("(") && code.endsWith(")");
+};
 
-const featuresToLocation =
-  (treeClient: TreeClient) =>
-  (location: MapLocationType, f: TreeAppGeoJsonFeature) => {
+const featuresToLocation = (treeClient: TreeClient) => {
+  return (location: MapLocationType, f: TreeAppGeoJsonFeature) => {
     const key = getKey(f.sourceLayer) ?? f.sourceLayer;
     const value: string = f.properties.code.toString();
     const transition = getHasTransition(value);
@@ -70,17 +72,21 @@ const featuresToLocation =
       }
 
       const cantonalData = Object.keys(translation.profiles).reduce(
-        (allCantonalData, profile) => ({
-          ...allCantonalData,
-          [`forestType_${profile}`]: f.properties[`code_${profile}`],
-          [`info_${profile}`]: f.properties[`info_${profile}`],
-        }),
+        (allCantonalData, profile) => {
+          return {
+            ...allCantonalData,
+            [`forestType_${profile}`]: f.properties[`code_${profile}`],
+            [`info_${profile}`]: f.properties[`info_${profile}`],
+          };
+        },
         {},
       );
 
       if (
         forestTypeInfo &&
-        !location?.forestTypes?.find((t) => t.forestType === forestType)
+        !location?.forestTypes?.find((t) => {
+          return t.forestType === forestType;
+        })
       ) {
         return {
           ...location,
@@ -115,11 +121,14 @@ const featuresToLocation =
 
     return { ...location, [key]: value };
   };
+};
 
-const to2056 = (coordinate: Coordinate) =>
-  transform(coordinate, "EPSG:3857", EPSG2056 as ProjectionLike);
-const to3857 = (coordinate: Coordinate) =>
-  transform(coordinate, EPSG2056 as ProjectionLike, "EPSG:3857");
+const to2056 = (coordinate: Coordinate) => {
+  return transform(coordinate, "EPSG:3857", EPSG2056 as ProjectionLike);
+};
+const to3857 = (coordinate: Coordinate) => {
+  return transform(coordinate, EPSG2056 as ProjectionLike, "EPSG:3857");
+};
 
 const iconFeature: OLFeature = new OLFeature({
   geometry: new Point([4756710, -2831367]),
@@ -137,11 +146,19 @@ function MapLocation() {
   const { maplibreLayer, markerLayer, userLocationsLayer } =
     useContext(LayersContext);
   const router = useRouter();
-  const mapLocation = useStore((state) => state.mapLocation);
-  const activeProfile = useStore((state) => state.activeProfile);
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const [locationIsLoading, setLocationIsLoading] = useState(false);
-  const tc = useStore((state) => state.treeClient);
-  const setMapLocation = useStore((state) => state.setMapLocation);
+  const tc = useStore((state) => {
+    return state.treeClient;
+  });
+  const setMapLocation = useStore((state) => {
+    return state.setMapLocation;
+  });
   const { i18n, t } = useTranslation();
 
   useEffect(() => {
@@ -149,16 +166,20 @@ function MapLocation() {
       coordinate: Coordinate,
       resetFormLocation = true,
     ) => {
-      await new Promise((resolve) => setTimeout(resolve, 0)); // wait one tick
+      await new Promise((resolve) => {
+        return setTimeout(resolve, 0);
+      }); // wait one tick
       const features = getFeaturesFromLayers(coordinate, map);
       if (
-        features.some(
-          (f) =>
+        features.some((f) => {
+          return (
             userLocationsLayer &&
-            f.get?.("layer") === userLocationsLayer.get("id"),
-        )
-      )
-        return; // We abort if there is a custom location present
+            f.get?.("layer") === userLocationsLayer.get("id")
+          );
+        })
+      ) {
+        return;
+      } // We abort if there is a custom location present
 
       const source = markerLayer?.getSource();
       source?.clear();
@@ -169,7 +190,9 @@ function MapLocation() {
       iconFeature?.getGeometry()?.setCoordinates(coordinate);
 
       let location: MapLocationType = features
-        .filter((feature) => feature.properties?.code !== undefined)
+        .filter((feature) => {
+          return feature.properties?.code !== undefined;
+        })
         // @ts-expect-error dev
         .reduce(featuresToLocation(tc), {
           forestTypes: [],
@@ -194,9 +217,9 @@ function MapLocation() {
       { coordinate }: { coordinate: Coordinate },
       resetFormLocation = true,
     ) => {
-      const hasFtFeature = getFeaturesFromLayers(coordinate, map).some(
-        (f) => f.sourceLayer === "forest_types",
-      );
+      const hasFtFeature = getFeaturesFromLayers(coordinate, map).some((f) => {
+        return f.sourceLayer === "forest_types";
+      });
       const currentZoom = map.getView().getZoom();
       if (currentZoom && currentZoom <= 13 && hasFtFeature) {
         setLocationIsLoading(true);
@@ -269,7 +292,9 @@ function MapLocation() {
           </ul>
         }
         className="!max-w-[600px]"
-        onClose={() => setMapLocation({ ...mapLocation, forestTypes: [] })}
+        onClose={() => {
+          return setMapLocation({ ...mapLocation, forestTypes: [] });
+        }}
         open={
           !mapLocation.forestType && (mapLocation?.forestTypes?.length ?? 0) > 1
         }

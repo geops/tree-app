@@ -1,69 +1,147 @@
 "use client";
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Document, Page, pdfjs } from "react-pdf";
+import { Document, Page, pdfjs, useDocumentContext } from "react-pdf";
 
-import Spinner from "./icons/Spinner";
+import Loading from "./ui/Loading";
+
+import type { DocumentProps } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"; // we host this statically in public folder
 
-let rerenderTimout: ReturnType<typeof setTimeout>;
+function LazyPage({
+  pageNumber,
+  width,
+}: {
+  pageNumber: number;
+  width: number;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState(Math.SQRT2);
 
-function Loading() {
-  const { t } = useTranslation();
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        return setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: "500px 0px" },
+    );
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+    return () => {
+      return observer.disconnect();
+    };
+  }, []);
+
   return (
-    <span className="mx-auto my-4 flex items-center justify-center gap-2 text-lg">
-      <Spinner className="h-5 w-5" />
-      {t("userLocations.loading")}
-    </span>
+    // Reserve page space even when its canvas is unmounted.
+    <div
+      data-page-number={pageNumber}
+      ref={containerRef}
+      style={{ height: width * aspectRatio }}
+    >
+      {isVisible ? (
+        <Page
+          loading={<Loading />}
+          onLoadSuccess={(page) => {
+            const viewport = page.getViewport({ scale: 1 });
+            setAspectRatio(viewport.height / viewport.width);
+          }}
+          pageNumber={pageNumber}
+          renderAnnotationLayer={false}
+          renderTextLayer={false}
+          width={width}
+        />
+      ) : null}
+    </div>
   );
 }
 
-function PdfViewer({ href }: { href: string }) {
+function PdfPages({
+  pageNumber,
+  width,
+}: {
+  pageNumber?: number;
+  width: number;
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [numPages, setNumPages] = useState<null | number>(null);
-  const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
-
-  const onDocumentLoadSuccess = ({
-    numPages: nextNumPages,
-  }: {
-    numPages: number;
-  }) => {
-    setNumPages(nextNumPages);
-  };
+  const pdf = useDocumentContext()?.pdf;
 
   useEffect(() => {
-    // Force rerender PDF on resize, important for mobile devices
-    const debouncedRerender = () => {
-      clearTimeout(rerenderTimout);
-      rerenderTimout = setTimeout(forceUpdate, 50);
+    if (!pdf || pageNumber === undefined) {
+      return;
+    }
+    containerRef.current
+      ?.querySelector(`[data-page-number="${pageNumber}"]`)
+      ?.scrollIntoView({ block: "start" });
+  }, [pageNumber, pdf]);
+
+  return (
+    <div ref={containerRef}>
+      {Array.from({ length: pdf ? pdf.numPages : 0 }, (_, index) => {
+        return (
+          <LazyPage
+            key={`page_${index + 1}`}
+            pageNumber={index + 1}
+            width={width}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function PdfViewer({
+  href,
+  onLoadError,
+  onLoadSuccess,
+  pageNumber,
+}: {
+  href: string;
+  onLoadError?: DocumentProps["onLoadError"];
+  onLoadSuccess?: DocumentProps["onLoadSuccess"];
+  pageNumber?: number;
+}) {
+  const { t } = useTranslation();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+
+    let resizeTimeout: ReturnType<typeof setTimeout>;
+    const updateWidth = () => {
+      setWidth(Math.max(1, container.clientWidth - 10));
     };
-    const resizeObserver = new ResizeObserver(debouncedRerender);
-    resizeObserver.observe(document.body);
+    updateWidth();
+
+    const resizeObserver = new ResizeObserver(() => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(updateWidth, 50);
+    });
+    resizeObserver.observe(container);
     return () => {
-      clearTimeout(rerenderTimout);
+      clearTimeout(resizeTimeout);
       resizeObserver.disconnect();
     };
   }, []);
 
   return (
     <div ref={containerRef}>
-      {containerRef?.current ? (
+      {width > 0 ? (
         <Document
           file={href}
-          loading={<Loading />}
-          onLoadSuccess={onDocumentLoadSuccess}
+          key={href}
+          loading={<Loading>{t("userLocations.loading")}</Loading>}
+          onLoadError={onLoadError}
+          onLoadSuccess={onLoadSuccess}
         >
-          {Array.from(new Array(numPages), (_, index) => (
-            <Page
-              key={`page_${index + 1}`}
-              loading={<Loading />}
-              pageNumber={index + 1}
-              renderAnnotationLayer={false}
-              renderTextLayer={false}
-              width={(containerRef.current?.clientWidth ?? 500) - 10}
-            />
-          ))}
+          <PdfPages pageNumber={pageNumber} width={width} />
         </Document>
       ) : null}
     </div>

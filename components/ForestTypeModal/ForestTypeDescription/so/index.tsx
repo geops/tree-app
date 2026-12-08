@@ -7,9 +7,14 @@ import { useModalContext } from "@/components/ui/Modal";
 
 const soPdfEndpoint = process.env.NEXT_PUBLIC_SO_PDF_ENDPOINT;
 
-const PdfViewer = dynamic(() => import("@/components/PdfViewer"), {
-  ssr: false,
-}); // Needs to be dynamic due to react-pdf pdf.worker.min.mjs
+const PdfViewer = dynamic(
+  () => {
+    return import("@/components/PdfViewer");
+  },
+  {
+    ssr: false,
+  },
+); // Needs to be dynamic due to react-pdf pdf.worker.min.mjs
 
 function ForestTypeDescription({ code }: { code: string }) {
   const name = code?.replace("*", "stern");

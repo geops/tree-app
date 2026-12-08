@@ -28,13 +28,17 @@ function MapBaselayerSwitcher() {
           active: url === BASELAYER_GRAY,
           className: "flex-1 px-0",
           label: t("map.baseLayer.map"),
-          onClick: () => setUrl(BASELAYER_GRAY),
+          onClick: () => {
+            return setUrl(BASELAYER_GRAY);
+          },
         },
         {
           active: url === BASELAYER_AERIAL,
           className: "flex-1",
           label: t("map.baseLayer.aerial"),
-          onClick: () => setUrl(BASELAYER_AERIAL),
+          onClick: () => {
+            return setUrl(BASELAYER_AERIAL);
+          },
         },
       ]}
       label={t("map.baseLayer.label")}

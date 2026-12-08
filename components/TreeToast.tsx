@@ -1,7 +1,9 @@
 import { Button, CloseButton, Transition } from "@headlessui/react";
 import { XMarkIcon } from "@heroicons/react/16/solid";
 import { useCallback, useEffect, useState } from "react";
-import { toast, Toast } from "react-hot-toast";
+import { toast } from "react-hot-toast";
+
+import type { Toast } from "react-hot-toast";
 
 const intervals: Record<string, NodeJS.Timeout> = {};
 
@@ -40,7 +42,9 @@ function TreeToast({
     ? () => {
         clearInterval(intervals[id]);
         intervals[id] = setInterval(() => {
-          setProgress((prev) => prev - 1);
+          setProgress((prev) => {
+            return prev - 1;
+          });
         }, duration);
       }
     : undefined;

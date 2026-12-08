@@ -28,7 +28,9 @@ function WelcomeDialog() {
           <ProfileSelect className="max-w-60" portal={false} />
         </div>
       }
-      onClose={() => setLsValue("close")}
+      onClose={() => {
+        return setLsValue("close");
+      }}
       open={lsValue === "open"}
       title={t("welcome.header")}
     />

@@ -1,6 +1,6 @@
-import { StateCreator } from "zustand";
+import type { StateCreator } from "zustand";
 
-import { AppStore } from "..";
+import type { AppStore } from "..";
 
 type ValueToString<T> = (value: T) => string;
 
@@ -36,60 +36,88 @@ export type Params = {
 
 export const params: Params = {
   fla: {
-    getValue: (state: AppStore) => state.formLocation?.additional,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.additional;
+    },
     selector: "formLocation",
   },
   flaz: {
-    getValue: (state: AppStore) => state.formLocation?.altitudinalZone,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.altitudinalZone;
+    },
     selector: "formLocation",
   },
   flfe: {
-    getValue: (state: AppStore) => state.formLocation?.forestEcoregion,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.forestEcoregion;
+    },
     selector: "formLocation",
   },
   flft: {
-    getValue: (state: AppStore) => state.formLocation?.forestType,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.forestType;
+    },
     selector: "formLocation",
   },
   flr: {
-    getValue: (state: AppStore) => state.formLocation?.relief,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.relief;
+    },
     selector: "formLocation",
   },
   fls: {
-    getValue: (state: AppStore) => state.formLocation?.slope,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.slope;
+    },
     selector: "formLocation",
   },
   flsfa: {
-    getValue: (state: AppStore) => state.formLocation?.silverFirArea,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.silverFirArea;
+    },
     selector: "formLocation",
   },
   flt: {
-    getValue: (state: AppStore) => state.formLocation?.transition,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.transition;
+    },
     selector: "formLocation",
     //   stringToValue: (value) => value === "t",
-    valueToString: (value) => (value ? "t" : "f"),
+    valueToString: (value) => {
+      return value ? "t" : "f";
+    },
   },
   fltaz: {
-    getValue: (state: AppStore) => state.formLocation?.targetAltitudinalZone,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.targetAltitudinalZone;
+    },
     selector: "formLocation",
   },
   fltft: {
-    getValue: (state: AppStore) => state.formLocation?.transitionForestType,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.transitionForestType;
+    },
     selector: "formLocation",
   },
   fltraz: {
-    getValue: (state: AppStore) =>
-      state.formLocation?.transitionAltitudinalZone,
+    getValue: (state: AppStore) => {
+      return state.formLocation?.transitionAltitudinalZone;
+    },
     selector: "formLocation",
   },
   ftc: {
     selector: "forestTypeComparison",
     //   stringToValue: (value) => value.split(",").filter((v) => v),
-    valueToString: (value: string[]) => value?.join(),
+    valueToString: (value: string[]) => {
+      return value?.join();
+    },
   },
   ftd: {
-    getValue: (state: AppStore) =>
-      state.forestTypeModal === "d" ? state.forestTypeDescription : undefined,
+    getValue: (state: AppStore) => {
+      return state.forestTypeModal === "d"
+        ? state.forestTypeDescription
+        : undefined;
+    },
     selector: "forestTypeDescription",
   },
   ftm: {
@@ -98,14 +126,23 @@ export const params: Params = {
   ml: {
     selector: "mapLayers",
     //   stringToValue: (value) => value?.split(",") || [],
-    valueToString: (value: string[]) => value.toString(),
+    valueToString: (value: string[]) => {
+      return value.toString();
+    },
   },
   mp: {
-    getValue: (state: AppStore) => state.mapLocation.coordinate,
+    getValue: (state: AppStore) => {
+      return state.mapLocation.coordinate;
+    },
     selector: "mapLocation",
     // stringToValue: (value) => value.split('|').map(parseFloat),
-    valueToString: (value: number[]) =>
-      value?.map((c) => Math.round(c)).join("|"),
+    valueToString: (value: number[]) => {
+      return value
+        ?.map((c) => {
+          return Math.round(c);
+        })
+        .join("|");
+    },
   },
   mv: {
     selector: "mapView",
@@ -118,9 +155,10 @@ export const params: Params = {
   },
 };
 
-const syncWithQueryString =
-  (config: StateCreator<AppStore>): StateCreator<AppStore> =>
-  (set, get, api) => {
+const syncWithQueryString = (
+  config: StateCreator<AppStore>,
+): StateCreator<AppStore> => {
+  return (set, get, api) => {
     const wrappedSet: typeof set = (partial, replace) => {
       set(partial, replace as false | undefined);
 
@@ -129,9 +167,11 @@ const syncWithQueryString =
 
       Object.entries(params).forEach(
         ([key, { getValue, selector, valueToString }]) => {
-          const value = getValue
-            ? getValue(currentState)
-            : currentState[selector as keyof AppStore];
+          const value = (
+            getValue
+              ? getValue(currentState)
+              : currentState[selector as keyof AppStore]
+          ) as ParamsSpec[keyof ParamsSpec];
           // @ts-expect-error dev
           const paramValue = valueToString ? valueToString(value) : value;
           if (!value) {
@@ -151,5 +191,6 @@ const syncWithQueryString =
 
     return config(wrappedSet, get, api);
   };
+};
 
 export default syncWithQueryString;

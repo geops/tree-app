@@ -5,7 +5,6 @@ import {
   ImageRun,
   Paragraph,
   ShadingType,
-  Table,
   TableCell,
   TableRow,
   TextRun,
@@ -17,7 +16,12 @@ import { renderToString } from "react-dom/server";
 import { svgAsPngUri } from "save-svg-as-png";
 
 import type { TreeType } from "@geops/tree-lib/types";
-import type { IMargins, ITableCellBorders, ITableWidthProperties } from "docx";
+import type {
+  IMargins,
+  ITableCellBorders,
+  ITableWidthProperties,
+  Table,
+} from "docx";
 
 import type { TreeAppLanguage } from "@/i18n/i18next";
 
@@ -43,23 +47,27 @@ export const getBorderStyle = (
   color = "000000",
   style: (typeof BorderStyle)[keyof typeof BorderStyle] = BorderStyle.SINGLE,
   size = 1,
-): ITableCellBorders => ({
-  bottom: { color, size, style },
-  left: { color, size, style },
-  right: { color, size, style },
-  top: { color, size, style },
-});
+): ITableCellBorders => {
+  return {
+    bottom: { color, size, style },
+    left: { color, size, style },
+    right: { color, size, style },
+    top: { color, size, style },
+  };
+};
 
 export const noBorder = getBorderStyle("006268", BorderStyle.NIL);
 export const defaultBorder = getBorderStyle("e0e1e2");
 export const darkBorder = getBorderStyle("777778", BorderStyle.OUTSET);
 
 // Colors
-export const getColor = (hex: string) => ({
-  color: "auto",
-  fill: hex,
-  type: ShadingType.CLEAR,
-});
+export const getColor = (hex: string) => {
+  return {
+    color: "auto",
+    fill: hex,
+    type: ShadingType.CLEAR,
+  };
+};
 
 export const treeAppColorMain = getColor("006268");
 export const treeAppColorToday = getColor("004d4f");
@@ -67,15 +75,19 @@ export const treeAppColorModerate = getColor("003c3e");
 export const treeAppColorExtreme = getColor("002c2d");
 
 // Docx layout/formatting helpers
-export const treeTypesReducer =
-  (language: "la" | TreeAppLanguage) =>
-  (string: string, type: TreeType, index: number) =>
-    `${string}${index !== 0 ? ", " : ""}${type[language]}${
+export const treeTypesReducer = (language: "la" | TreeAppLanguage) => {
+  return (string: string, type: TreeType, index: number) => {
+    return `${string}${index !== 0 ? ", " : ""}${type[language]}${
       type.endangered ? "†" : ""
     }${type.nonresident ? "°" : ""}${type.pioneer ? "*" : ""}`;
+  };
+};
 
-export const verticalSpace = (n: number) =>
-  [...Array(n).keys()].map(() => new Paragraph(""));
+export const verticalSpace = (n: number) => {
+  return [...Array(n).keys()].map(() => {
+    return new Paragraph("");
+  });
+};
 
 export const writeLine = (text: string, key?: string) => {
   const children = [new TextRun(text)];
@@ -107,20 +119,30 @@ export const svgStringToBlob = async (string: string) => {
   temp.innerHTML = string;
   const svg = temp.firstChild;
   // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-  return (await svgAsPngUri(svg).then((uri: string) =>
-    fetch(uri)
-      .then((res) => res.blob())
-      .then((blob) => blob.arrayBuffer()),
-  )) as ArrayBuffer;
+  return (await svgAsPngUri(svg).then((uri: string) => {
+    return fetch(uri)
+      .then((res) => {
+        return res.blob();
+      })
+      .then((blob) => {
+        return blob.arrayBuffer();
+      });
+  })) as ArrayBuffer;
 };
 
-export const svgUriToBlob = async (dataUri: string) =>
-  fetch(dataUri)
-    .then((response) => response.text())
+export const svgUriToBlob = async (dataUri: string) => {
+  return fetch(dataUri)
+    .then((response) => {
+      return response.text();
+    })
     .then(svgStringToBlob);
+};
 
-export const jsxToBlob = (jsx: React.ReactNode) =>
-  isSvg(renderToString(jsx)) ? svgStringToBlob(renderToString(jsx)) : null;
+export const jsxToBlob = (jsx: React.ReactNode) => {
+  return isSvg(renderToString(jsx))
+    ? svgStringToBlob(renderToString(jsx))
+    : null;
+};
 
 export const validateImage = (
   blob: ArrayBuffer | null,
@@ -133,8 +155,8 @@ export const createPng = (
   buffer: ArrayBuffer | null | undefined,
   width = 25,
   height = 25,
-) =>
-  buffer
+) => {
+  return buffer
     ? new ImageRun({
         data: buffer,
         transformation: {
@@ -144,10 +166,11 @@ export const createPng = (
         type: "png",
       })
     : undefined;
+};
 
 // Docx table helpers
-export const getPermalink = (text: string) =>
-  new Paragraph({
+export const getPermalink = (text: string) => {
+  return new Paragraph({
     children: [
       new ExternalHyperlink({
         children: [
@@ -161,6 +184,7 @@ export const getPermalink = (text: string) =>
     ],
     style: "main-20",
   });
+};
 
 export const getTitle = (title: string, latin?: string) => {
   if (!title) {
@@ -185,8 +209,8 @@ export const getScenariosTableCell = (
   text: string,
   fontStyle = "main-20",
   border = defaultBorder,
-) =>
-  new TableCell({
+) => {
+  return new TableCell({
     borders: border,
     children: [
       new Paragraph({
@@ -196,19 +220,21 @@ export const getScenariosTableCell = (
     ],
     margins: cellPadding,
   });
+};
 
 export const getRecommendationTableCell = (
   children: (Paragraph | Table)[],
   padding = cellPadding,
   width?: ITableWidthProperties,
-) =>
-  new TableCell({
+) => {
+  return new TableCell({
     borders: darkBorder,
     children,
     margins: padding,
     verticalAlign: VerticalAlign.CENTER,
     width,
   });
+};
 
 export const getLocationTableCell = (
   content: (Paragraph | Table)[] | string,
@@ -221,13 +247,12 @@ export const getLocationTableCell = (
     children = [new Paragraph("-")];
   }
   if (typeof content === "string") {
-    children = content.split("\\n").map(
-      (string) =>
-        new Paragraph({
-          style: fontStyle,
-          text: string,
-        }),
-    );
+    children = content.split("\\n").map((string) => {
+      return new Paragraph({
+        style: fontStyle,
+        text: string,
+      });
+    });
   }
   if (Array.isArray(content)) {
     children = [...content];
@@ -245,13 +270,14 @@ export const getLocationTableRow = (
   valueContent: (Paragraph | Table)[] | string,
   padding: IMargins = cellPadding,
   borders: ITableCellBorders = defaultBorder,
-) =>
-  new TableRow({
+) => {
+  return new TableRow({
     children: [
       getLocationTableCell(headerText, "main-20-bold", padding, borders),
       getLocationTableCell(valueContent, undefined, padding, borders),
     ],
   });
+};
 
 export const pageProperties = {
   page: {
@@ -297,21 +323,23 @@ export const style = {
     },
   },
   paragraphStyles: [
-    ...fontSizes.map((fontSize) => ({
-      id: `main-${fontSize}`,
-      name: `main-${fontSize}`,
-      paragraph: {
-        spacing: {
-          after: 0,
-          before: 0,
+    ...fontSizes.map((fontSize) => {
+      return {
+        id: `main-${fontSize}`,
+        name: `main-${fontSize}`,
+        paragraph: {
+          spacing: {
+            after: 0,
+            before: 0,
+          },
         },
-      },
-      run: {
-        color: "000000",
-        font: "Arial",
-        size: fontSize,
-      },
-    })),
+        run: {
+          color: "000000",
+          font: "Arial",
+          size: fontSize,
+        },
+      };
+    }),
     {
       id: "main-20-bold",
       name: "main-20-bold",

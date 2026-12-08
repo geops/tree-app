@@ -4,14 +4,12 @@ import {
   TrashIcon,
   XMarkIcon,
 } from "@heroicons/react/16/solid";
-import { Feature, MapBrowserEvent, Overlay } from "ol";
-import { FeatureLike } from "ol/Feature";
+import { Feature, Overlay } from "ol";
 import { Point } from "ol/geom";
 import { unByKey } from "ol/Observable";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { UserLocationResponse } from "@/pages/api/userlocations";
 import useStore from "@/store";
 import { useFetch } from "@/utils/hooks/useFetch";
 import useUserLocations from "@/utils/hooks/useUserLocations";
@@ -22,6 +20,11 @@ import { LayersContext } from "./spatial/components/layer/LayersProvider";
 import { MapContext } from "./spatial/components/Map";
 import Button from "./ui/Button";
 import UserLocationInfo from "./UserLocationInfo";
+
+import type { MapBrowserEvent } from "ol";
+import type { FeatureLike } from "ol/Feature";
+
+import type { UserLocationResponse } from "@/pages/api/userlocations";
 
 let abortController = new AbortController();
 
@@ -60,8 +63,12 @@ function useOverlay() {
  */
 function useHighlightOnLoad() {
   const userLocationsLayer = useContext(LayersContext).userLocationsLayer;
-  const setSelectedFeature = useStore((state) => state.setSelectedFeature);
-  const selectedFeature = useStore((state) => state.selectedFeature);
+  const setSelectedFeature = useStore((state) => {
+    return state.setSelectedFeature;
+  });
+  const selectedFeature = useStore((state) => {
+    return state.selectedFeature;
+  });
 
   useEffect(() => {
     function onFeaturesLoadEnd() {
@@ -70,7 +77,9 @@ function useHighlightOnLoad() {
         const feature = userLocationsLayer
           .getSource()!
           .getFeatures()
-          .find((f) => f.get("id") === idParam);
+          .find((f) => {
+            return f.get("id") === idParam;
+          });
         if (feature) {
           setSelectedFeature(feature);
           userLocationsLayer.set("selectedFeature", feature); // For highlighting
@@ -97,8 +106,12 @@ function useHighlightOnLoad() {
 function useMapPointerEvents(overlay: null | Overlay) {
   const { userLocationsLayer } = useContext(LayersContext);
   const map = useContext(MapContext);
-  const selectedFeature = useStore((state) => state.selectedFeature);
-  const setSelectedFeature = useStore((state) => state.setSelectedFeature);
+  const selectedFeature = useStore((state) => {
+    return state.selectedFeature;
+  });
+  const setSelectedFeature = useStore((state) => {
+    return state.setSelectedFeature;
+  });
 
   const selectFeature = useCallback(
     (feature?: FeatureLike) => {
@@ -152,15 +165,23 @@ function useMapPointerEvents(overlay: null | Overlay) {
 function useUpdateMapFeatures(selectFeature: () => void) {
   const { userLocationsLayer } = useContext(LayersContext);
   const map = useContext(MapContext);
-  const mapLayers = useStore((state) => state.mapLayers);
-  const userLocations = useStore((state) => state.userLocations);
+  const mapLayers = useStore((state) => {
+    return state.mapLayers;
+  });
+  const userLocations = useStore((state) => {
+    return state.userLocations;
+  });
   useEffect(() => {
-    if (!map || !userLocationsLayer || !userLocations) return;
+    if (!map || !userLocationsLayer || !userLocations) {
+      return;
+    }
 
     const source = userLocationsLayer.getSource()!;
     source.clear();
 
-    const flatPoints = userLocations && Object.values(userLocations).flat();
+    const flatPoints = Object.values(userLocations).flatMap((points) => {
+      return points ?? [];
+    });
 
     if (flatPoints?.length) {
       const feats = flatPoints.map((point) => {
@@ -193,7 +214,9 @@ function useUpdateMapFeatures(selectFeature: () => void) {
 
 function MapUserLocations() {
   const { t } = useTranslation();
-  const setUserLocations = useStore((state) => state.setUserLocations);
+  const setUserLocations = useStore((state) => {
+    return state.setUserLocations;
+  });
   const { data: points } = useUserLocations();
   const { overlay, popupRef } = useOverlay();
   const { fetchData, isLoading } = useFetch<UserLocationResponse>();
@@ -217,7 +240,9 @@ function MapUserLocations() {
     >
       <CloseButton
         className="absolute right-1 top-1 h-10 w-10 p-2 text-gray-700"
-        onClick={() => selectFeature()}
+        onClick={() => {
+          return selectFeature();
+        }}
         title={t("app.close")}
       >
         <XMarkIcon />

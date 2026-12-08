@@ -1,10 +1,8 @@
-import {
-  RadioGroup as HUIRadioGroup,
-  Radio,
-  RadioGroupProps,
-} from "@headlessui/react";
+import { RadioGroup as HUIRadioGroup, Radio } from "@headlessui/react";
 
 import Label from "./Label";
+
+import type { RadioGroupProps } from "@headlessui/react";
 
 interface RadioItemProps {
   className?: string;

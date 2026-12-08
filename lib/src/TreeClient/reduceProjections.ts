@@ -1,4 +1,10 @@
 import {
+  primaryProjectionFields as primaryFields,
+  secondaryProjectionFields as secondaryFields,
+} from "../utils";
+import { validateFieldValue } from "../utils";
+
+import type {
   Location,
   ProjectionQueryResult,
   ProjectOptionKey,
@@ -6,13 +12,8 @@ import {
   ProjectResult,
   TreeAppProfile,
 } from "../types";
-import {
-  primaryProjectionFields as primaryFields,
-  secondaryProjectionFields as secondaryFields,
-} from "../utils";
-import { validateFieldValue } from "../utils";
 
-import TreeClient from ".";
+import type TreeClient from ".";
 
 function reduceProjections(
   this: TreeClient,
@@ -20,7 +21,7 @@ function reduceProjections(
   targetAltitudePointer: number,
   result: ProjectResult,
   altitudeList: string[],
-  profile?: TreeAppProfile
+  profile?: TreeAppProfile,
 ): ProjectResult {
   const { options } = result;
 
@@ -32,7 +33,10 @@ function reduceProjections(
       const { value, values } = this.getField(fieldName, location);
       validateFieldValue(fieldName, value, values);
 
-      if ((index === 0 || location[primaryFields[index - 1]]) && options[fieldName] === undefined) {
+      if (
+        (index === 0 || location[primaryFields[index - 1]]) &&
+        options[fieldName] === undefined
+      ) {
         const newOptions = this.getProjectionOptions(
           newString.replace(
             "select *",
@@ -50,7 +54,11 @@ function reduceProjections(
     `select * from ${tableName}`,
   );
 
-  if (primaryFields.every((field) => location[field])) {
+  if (
+    primaryFields.every((field) => {
+      return location[field];
+    })
+  ) {
     // Only run projection once all primary fields are defined
     const queryStringWithSecondaryFields = secondaryFields.reduce(
       (acc, fieldName: ProjectOptionKey) => {
@@ -66,10 +74,10 @@ function reduceProjections(
           options[fieldName] = newOptions;
         }
         const queryValue = value ?? "unknown";
-          const secondaryQueryString = `${newString}${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${queryValue as string}'`;
-          const { data } =
-            this.executeQuery<ProjectionQueryResult>(secondaryQueryString);
-          newString += `${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${data.length ? (queryValue as string) : "unknown"}'`;
+        const secondaryQueryString = `${newString}${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${queryValue as string}'`;
+        const { data } =
+          this.executeQuery<ProjectionQueryResult>(secondaryQueryString);
+        newString += `${newString.includes("where") ? " and" : " where"} ${lowerCaseField} = '${data.length ? (queryValue as string) : "unknown"}'`;
         return newString;
       },
       queryString,

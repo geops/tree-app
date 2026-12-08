@@ -35,7 +35,9 @@ export function ScenarioHeaderContent({
 }: ScenarioHeaderContentProps) {
   const { i18n } = useTranslation();
   const isMobile = useIsMobile();
-  const treeClient = useStore((state) => state.treeClient);
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   const reducedAz = reduceHochmontanAz(altitudinalZone) as AltitudinalZoneCode;
   const az = treeClient.getTypes<AltitudinalZone>(
     "altitudinalzone",

@@ -1,12 +1,11 @@
+import { profiles } from "@geops/tree-lib";
 import { useTranslation } from "react-i18next";
 
 import useStore from "@/store";
 
 import Dropdown from "./ui/Dropdown";
 
-import type { TreeAppProfile } from "@geops/tree-lib/types";
-
-import type { DropdownOption } from "./ui/Dropdown";
+import type { TreeAppProfile } from "@/utils/types/definitions";
 
 function ProfileSelect({
   className = "",
@@ -16,14 +15,17 @@ function ProfileSelect({
   portal?: boolean;
 }) {
   const { t } = useTranslation();
-  const profiles = useStore((state) => state.profiles);
-  const activeProfile = useStore((state) => state.activeProfile);
-  const setActiveProfile = useStore((state) => state.setActiveProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const setActiveProfile = useStore((state) => {
+    return state.setActiveProfile;
+  });
 
-  const options = profiles.map((profile: string) => {
+  const options = profiles.map((profile) => {
     return {
       label: t(`profiles.${profile}`),
-      value: profile,
+      value: profile as TreeAppProfile,
     };
   });
 
@@ -33,11 +35,13 @@ function ProfileSelect({
       label={t("app.profile")}
       menuPlacement="auto"
       menuPortalTarget={portal ? document.body : undefined}
-      onChange={(val) =>
-        setActiveProfile((val as DropdownOption)?.value as TreeAppProfile)
-      }
+      onChange={(val) => {
+        return setActiveProfile((val as (typeof options)[number])?.value);
+      }}
       options={options}
-      value={options.find((opt) => opt.value === activeProfile)}
+      value={options.find((opt) => {
+        return opt.value === activeProfile;
+      })}
     />
   );
 }

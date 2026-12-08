@@ -11,7 +11,9 @@ function UserLocationInfo({
 }) {
   const { t } = useTranslation();
   const id = new URLSearchParams(window.location.search).get("id");
-  const selectedFeature = useStore((state) => state.selectedFeature);
+  const selectedFeature = useStore((state) => {
+    return state.selectedFeature;
+  });
   const { comment, creator, timestamp } =
     selectedFeature?.getProperties() ?? {};
 

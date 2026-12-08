@@ -12,14 +12,15 @@ export const getTilleringTreeTypes = (
   }
 
   const treeTypesString = treeTypesMapping?.reduce(
-    (finalTreeTypes, treeType, index) =>
-      treeTypes[index] === category
+    (finalTreeTypes, treeType, index) => {
+      return treeTypes[index] === category
         ? `${finalTreeTypes}${`${finalTreeTypes ? ", " : ""}${treeType}`}`
-        : finalTreeTypes,
+        : finalTreeTypes;
+    },
     "",
   );
 
-  return treeTypesString ? treeTypesString : null;
+  return treeTypesString ?? null;
 };
 
 export const soilIconTranslator = (key: null | number) => {

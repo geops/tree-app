@@ -1,6 +1,5 @@
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { ChevronDownIcon } from "@heroicons/react/16/solid";
-import { Coordinate } from "ol/coordinate";
 import { useTranslation } from "react-i18next";
 
 import useStore from "@/store";
@@ -13,15 +12,24 @@ import ProjectionsModeSwitcher from "./ProjectionsModeSwitcher";
 import { buttonStyles, outlinedStyles } from "./ui/Button";
 import UserLocationDialog from "./UserLocationModal";
 
-const formatCoordinates = (coordinates: Coordinate) =>
-  coordinates
-    .map((c) => c?.toFixed().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1'"))
+import type { Coordinate } from "ol/coordinate";
+
+const formatCoordinates = (coordinates: Coordinate) => {
+  return coordinates
+    .map((c) => {
+      return c?.toFixed().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1'");
+    })
     .join(", ");
+};
 
 function FormHeader({ className }: { className?: string }) {
   const isMobile = useIsMobile();
-  const projectionMode = useStore((state) => state.projectionMode);
-  const mapLocation = useStore((state) => state.mapLocation);
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
   const opacity = projectionMode === "m" ? "opacity-100" : "opacity-40";
   const { t } = useTranslation();
   return (

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import {
+import type {
   UserLocationData,
   UserLocationResponse,
 } from "@/pages/api/userlocations";

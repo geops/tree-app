@@ -8,7 +8,7 @@
     "build:lib": "cd lib && pnpm install && pnpm build",
     "start": "next start",
     "format": "prettier --write . --check '!./lib/data/spatial'",
-    "lint": "next lint --fix"
+    "lint": "eslint --fix ."
   },
   "dependencies": {
     "@geops/tree-lib": "link:lib/build",
@@ -29,7 +29,6 @@
     "i18next-browser-languagedetector": "6.1.2",
     "immer": "10.1.1",
     "is-svg": "5.1.0",
-    "lodash.get": "4.4.2",
     "lodash.intersection": "4.4.0",
     "maplibre-gl": "6.4.1",
     "next": "15.5.29",
@@ -53,23 +52,21 @@
     "zustand": "5.0.0-rc.2"
   },
   "devDependencies": {
-    "@geops/eslint-config-react": "1.2.0",
+    "@geops/eslint-config-react": "1.6.0",
+    "@next/eslint-plugin-next": "15.5.29",
     "@serwist/build": "9.0.7",
     "@types/file-saver": "2.0.7",
     "@types/geojson": "7946.0.14",
-    "@types/lodash.get": "4.4.9",
     "@types/lodash.intersection": "4.4.9",
     "@types/proj4": "2.5.5",
     "@types/react-dom": "18",
     "@types/react-router-dom": "5.3.3",
     "@types/sql.js": "1.4.9",
     "@types/uuid": "*",
-    "@typescript-eslint/eslint-plugin": "7.18.0",
-    "@typescript-eslint/parser": "7.18.0",
-    "cypress": "13.13.1",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.7",
-    "eslint-config-prettier": "9.1.0",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "10.1.9",
     "postcss": "8",
     "prettier": "3.3.3",
     "prettier-plugin-tailwindcss": "0.6.5"

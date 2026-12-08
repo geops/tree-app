@@ -9,7 +9,12 @@ function TilleringSingle({
 }: {
   data: LuForestType["tilleringhardwood"];
 }) {
-  if (!data || data.filter((i) => i).length === 0) {
+  if (
+    !data ||
+    data.filter((i) => {
+      return i;
+    }).length === 0
+  ) {
     return "-";
   }
 

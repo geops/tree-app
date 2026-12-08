@@ -13,22 +13,34 @@ import type { ButtonGroupItem } from "../ui/ButtonGroup";
 
 function AdditionalField() {
   const { i18n, t } = useTranslation();
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
-  const treeClient = useStore((state) => state.treeClient);
-  const { options } = useStore((state) =>
-    state.projectionMode === "m"
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const { options } = useStore((state) => {
+    return state.projectionMode === "m"
       ? state.projectionResult?.extreme
-      : state.projectionResult.form,
-  );
+      : state.projectionResult.form;
+  });
 
   const items: ButtonGroupItem[] = useMemo(() => {
-    if (!options.additional?.length) return [];
+    if (!options.additional?.length) {
+      return [];
+    }
     const additionalOpts = treeClient.getTypes<TranslatedTypeRecord>(
       "additional",
       ["code", i18n.language],
       {
-        code: `IN (${options.additional.map((ft) => `'${ft}'`).join(", ")})`,
+        code: `IN (${options.additional
+          .map((ft) => {
+            return `'${ft}'`;
+          })
+          .join(", ")})`,
       },
       "ORDER BY code DESC",
     );
@@ -40,7 +52,9 @@ function AdditionalField() {
             ? formLocation?.additional === opt.code
             : opt.code === "unknown",
           label: opt[i18n.language as TreeAppLanguage],
-          onClick: () => setFormLocation({ additional: opt.code }),
+          onClick: () => {
+            return setFormLocation({ additional: opt.code });
+          },
         };
       }) ?? []
     );
@@ -52,7 +66,9 @@ function AdditionalField() {
     treeClient,
   ]);
 
-  if (items.length <= 1) return null;
+  if (items.length <= 1) {
+    return null;
+  }
 
   return <ButtonGroup items={items} label={t("additional.label")} />;
 }

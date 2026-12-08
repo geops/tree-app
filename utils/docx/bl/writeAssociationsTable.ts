@@ -23,13 +23,12 @@ const writeAssociationsTable = (associationGroup: BlAssociationGroup) => {
       getLocationTableRow("Standortbeschreibung", associationGroup.description),
       getLocationTableRow(
         "Standortstypen",
-        forestSubTypes?.map(
-          (ft) =>
-            new Paragraph({
-              style: "main-20",
-              text: `${ft.code} - ${ft.de}`,
-            }),
-        ),
+        forestSubTypes?.map((ft) => {
+          return new Paragraph({
+            style: "main-20",
+            text: `${ft.code} - ${ft.de}`,
+          });
+        }),
       ),
       getLocationTableRow("Fläche", [
         writeLine(associationGroup.areabl, "Basel-Land"),

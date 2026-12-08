@@ -41,7 +41,9 @@ function LocationTab({ data }: { data: LuForestType }) {
         >{`${t("lu.forestType.tilleringFirwood") as string} min (opt)`}</Table.Cell>
         <Table.Cell>
           <p>
-            {data.tilleringfirwood.every((val) => !val)
+            {data.tilleringfirwood.every((val) => {
+              return !val;
+            })
               ? "-"
               : `${data.tilleringfirwood[0]}${
                   data.tilleringfirwood[1]
@@ -131,12 +133,13 @@ function LocationTab({ data }: { data: LuForestType }) {
         <Table.Cell>
           <DataTable
             data={data.vegetationindicator}
-            getLabel={(i) =>
-              // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-              `${vegetationMapping?.[i]?.toUpperCase()}: ${t(
-                `lu.forestType.vegetationIndicator.${vegetationMapping?.[i]}`,
-              )}`
-            }
+            getLabel={(i) => {
+              return `${vegetationMapping?.[i]?.toUpperCase()}: ${
+                t(
+                  `lu.forestType.vegetationIndicator.${vegetationMapping?.[i]}`,
+                ) as string
+              }`;
+            }}
           />
         </Table.Cell>
       </Table.Row>
@@ -145,12 +148,13 @@ function LocationTab({ data }: { data: LuForestType }) {
         <Table.Cell>
           <DataTable
             data={data.soil}
-            getLabel={(i) =>
-              // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-              `${soilMapping?.[i]?.toUpperCase()}: ${t(
-                `lu.forestType.soil.typeMapping.${soilMapping?.[i]}`,
-              )}`
-            }
+            getLabel={(i) => {
+              return `${soilMapping?.[i]?.toUpperCase()}: ${
+                t(
+                  `lu.forestType.soil.typeMapping.${soilMapping?.[i]}`,
+                ) as string
+              }`;
+            }}
           />
         </Table.Cell>
       </Table.Row>

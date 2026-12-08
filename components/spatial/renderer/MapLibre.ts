@@ -1,10 +1,11 @@
-import { LngLatLike, MapGeoJSONFeature, PointLike } from "maplibre-gl";
-import { FrameState } from "ol/Map";
 import { toLonLat } from "ol/proj";
 
-import { CoordinateArrayType } from "@/utils/types/definitions";
+import type { LngLatLike, MapGeoJSONFeature, PointLike } from "maplibre-gl";
+import type { FrameState } from "ol/Map";
 
-import MaplibreLayer from "../components/layer/MapLibreLayer";
+import type { CoordinateArrayType } from "@/utils/types/definitions";
+
+import type MaplibreLayer from "../components/layer/MapLibreLayer";
 
 class MapLibreRenderer {
   public layer: MaplibreLayer;
@@ -18,11 +19,15 @@ class MapLibreRenderer {
     hitTolerance: number,
     callback: (feature: MapGeoJSONFeature) => void,
   ) {
-    if (!this.layer.maplibreMap || !this.layer.map) return [];
+    if (!this.layer.maplibreMap || !this.layer.map) {
+      return [];
+    }
     const pixel = this.layer.map.getPixelFromCoordinate(coordinate);
     const features =
       this.layer.maplibreMap.queryRenderedFeatures(pixel as PointLike) || [];
-    features.forEach((f) => callback(f));
+    features.forEach((f) => {
+      return callback(f);
+    });
     return features;
   }
 
