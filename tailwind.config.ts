@@ -1,3 +1,5 @@
+import containerQueries from "@tailwindcss/container-queries";
+
 import type { Config } from "tailwindcss";
 import type { PluginAPI } from "tailwindcss/types/config";
 
@@ -20,15 +22,14 @@ const config: Config = {
     "./components/ForestTypeModal/ForestTypeDescription/styles.ts",
   ],
   plugins: [
-    require("@tailwindcss/container-queries"),
+    containerQueries,
     function (api: PluginAPI) {
       const borderImageSource: Record<string, string> =
         api.theme("borderImageSource");
       const utilities = Object.fromEntries(
-        Object.entries(borderImageSource).map(([key, value]) => [
-          `.border-image-${key}`,
-          { "border-image-source": value },
-        ]),
+        Object.entries(borderImageSource).map(([key, value]) => {
+          return [`.border-image-${key}`, { "border-image-source": value }];
+        }),
       );
       api.addUtilities(utilities);
     },

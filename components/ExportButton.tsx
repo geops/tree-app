@@ -14,7 +14,9 @@ function ExportButton({
 }) {
   const { t } = useTranslation();
   const [exporting, setExporting] = useState(false);
-  const label = useMemo(() => children ?? t("export.export"), [children, t]);
+  const label = useMemo(() => {
+    return children ?? t("export.export");
+  }, [children, t]);
   const exportDocx = useCallback(() => {
     setExporting(true);
     // exportFunction needs to return a promise (e.g. Packer.toBlob() from docxjs)

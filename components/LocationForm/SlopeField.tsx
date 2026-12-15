@@ -8,8 +8,12 @@ import type { SlopeCode } from "@geops/tree-lib/types";
 import type { DropdownOption } from "../ui/Dropdown";
 
 function SlopeField() {
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
   const options = useTranslatedOptions("slope");
 
   return (
@@ -18,16 +22,17 @@ function SlopeField() {
         component="combobox"
         isMulti
         onChange={(vals) => {
-          const slopes = ((vals as DropdownOption[])?.map((opt) => opt.value) ??
-            []) as SlopeCode[];
+          const slopes = ((vals as DropdownOption[])?.map((opt) => {
+            return opt.value;
+          }) ?? []) as SlopeCode[];
           setFormLocation({
             slopes: slopes?.length ? slopes : undefined,
           });
         }}
         options={options}
-        value={options.filter((opt) =>
-          formLocation?.slopes?.includes(opt.value as SlopeCode),
-        )}
+        value={options.filter((opt) => {
+          return formLocation?.slopes?.includes(opt.value as SlopeCode);
+        })}
       />
     </>
   );

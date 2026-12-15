@@ -22,7 +22,9 @@ function useProjectedFt(
   filterAttribute: "codenaisfuture" | "codessopresent" = "codenaisfuture",
   mapForestType: string,
 ) {
-  if (!code) return null;
+  if (!code) {
+    return null;
+  }
   const treeClient = useStore.getState().treeClient;
   let ftInfo;
 
@@ -37,24 +39,28 @@ function useProjectedFt(
       });
     if (!altitudinalZoneCode) {
       ftInfo =
-        ftInfos.find((ft) => ft.codessopresent?.includes(mapForestType)) ??
-        ftInfos[0];
+        ftInfos.find((ft) => {
+          return ft.codessopresent?.includes(mapForestType);
+        }) ?? ftInfos[0];
     } else {
       const altitudinalZone = treeClient.getTypes<AltitudinalZone>(
         "altitudinalZone",
         undefined,
         { code: `= '${altitudinalZoneCode}'` },
       )?.[0];
-      ftInfo = ftInfos?.find(
-        (ft) => ft.altitudinalzonefuture === altitudinalZone?.de,
-      );
+      ftInfo = ftInfos?.find((ft) => {
+        return ft.altitudinalzonefuture === altitudinalZone?.de;
+      });
       if (!ftInfo) {
-        ftInfo = ftInfos?.find((ft) => ft.code === mapForestType);
+        ftInfo = ftInfos?.find((ft) => {
+          return ft.code === mapForestType;
+        });
       }
       if (!ftInfo) {
         ftInfo =
-          ftInfos?.find((ft) => ft.codessopresent?.includes(mapForestType)) ??
-          ftInfos[0];
+          ftInfos?.find((ft) => {
+            return ft.codessopresent?.includes(mapForestType);
+          }) ?? ftInfos[0];
       }
     }
   } catch (error) {
@@ -71,14 +77,16 @@ function ProjectionCantonalForestType({
   scenario,
 }: ProjectedCantonalForestTypeProps) {
   const { t } = useTranslation();
-  const mapLocation = useStore((state) => state.mapLocation);
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
   const projectedFt = useProjectedFt(
     forestType!,
     altitudinalZone!,
-    /today/.test(scenario) ? "codessopresent" : undefined,
+    scenario.includes("today") ? "codessopresent" : undefined,
     mapLocation.forestType_so!,
   );
   const hasPdf = useHasPdf(projectedFt && getForestTypePdfUrl(projectedFt), [

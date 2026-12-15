@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { TreeAppLanguage } from "@/i18n/i18next";
 import useStore from "@/store";
 
 import NoData from "../../NoData";
@@ -15,8 +14,12 @@ import type {
   ForestEcoregionCode,
 } from "@geops/tree-lib/types";
 
+import type { TreeAppLanguage } from "@/i18n/i18next";
+
 function AltitudinalZoneForestEcoregion({ data }: { data: number[] }) {
-  const tc = useStore((state) => state.treeClient);
+  const tc = useStore((state) => {
+    return state.treeClient;
+  });
   const { i18n, t } = useTranslation();
 
   const altZones = useMemo(() => {

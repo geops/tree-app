@@ -1,9 +1,21 @@
 import difference from "lodash.difference";
 import intersection from "lodash.intersection";
 import union from "lodash.union";
-import initSqlJs, { Database } from "sql.js";
+import initSqlJs from "sql.js";
 
-import {
+import { sortOptions } from "../utils";
+
+import executeQuery from "./executeQuery";
+import getDataWithFallback from "./getDataWithFallback";
+import getForestTypeByCode from "./getForestTypeByCode";
+import locate from "./locate";
+import project from "./project";
+import recommend from "./recommend";
+import reduceProjections from "./reduceProjections";
+
+import type { Database } from "sql.js";
+
+import type {
   AltitudinalZone,
   ForestType,
   Location,
@@ -14,18 +26,7 @@ import {
   TreeType,
   VegetationInfo,
 } from "../types";
-import {
-  primaryProjectionFields as primaryFields,
-  sortOptions,
-} from "../utils";
-
-import executeQuery from "./executeQuery";
-import getDataWithFallback from "./getDataWithFallback";
-import getForestTypeByCode from "./getForestTypeByCode";
-import locate from "./locate";
-import project from "./project";
-import recommend from "./recommend";
-import reduceProjections from "./reduceProjections";
+import type { primaryProjectionFields as primaryFields } from "../utils";
 
 type CustomEventCallback = (data: TreeClient) => void;
 
@@ -36,16 +37,6 @@ interface TypesRecord extends Record<string, string> {
 type ArrayValue<T> = T[keyof T] extends (infer U)[] ? U : never;
 
 class TreeClient {
-  private dbFilePath: string;
-  private eventListeners: Record<string, CustomEventCallback[]> = {};
-  // Caches for static lookups that are identical across repeated/recursive calls
-  private fieldTypesCache: Record<string, TypesRecord[]> = {};
-  public queryLog: boolean;
-  // Buffers queries executed during a project() call tree, flushed once it unwinds
-  public queryLogEntries: string[] = [];
-  public projectDepth = 0;
-  private tableNameCache: Record<string, string> = {};
-  private wasmFilePath: string;
   public db: Database | null;
   public executeQuery: <T>(
     query: string,
@@ -55,8 +46,18 @@ class TreeClient {
   public getForestTypeByCode: typeof getForestTypeByCode;
   public locate: typeof locate;
   public project: typeof project;
+  public projectDepth = 0;
+  public queryLog: boolean;
+  // Buffers queries executed during a project() call tree, flushed once it unwinds
+  public queryLogEntries: string[] = [];
   public recommend: typeof recommend;
   public reduceProjections: typeof reduceProjections;
+  private dbFilePath: string;
+  private eventListeners: Record<string, CustomEventCallback[]> = {};
+  // Caches for static lookups that are identical across repeated/recursive calls
+  private fieldTypesCache: Record<string, TypesRecord[]> = {};
+  private tableNameCache: Record<string, string> = {};
+  private wasmFilePath: string;
 
   constructor(
     options: {
@@ -113,7 +114,9 @@ class TreeClient {
   public emit(eventName: string, data: TreeClient): void {
     const listeners = this.eventListeners[eventName];
     if (listeners) {
-      listeners.forEach((callback) => callback(data));
+      listeners.forEach((callback) => {
+        return callback(data);
+      });
     }
   }
 
@@ -142,20 +145,6 @@ class TreeClient {
     };
   }
 
-  // Resolves a profile-specific table name (e.g. "bl_projections"), falling back
-  // to the base table, and caches the result since it never changes at runtime.
-  public getResolvedTableName(baseName: string, profile?: TreeAppProfile): string {
-    const cacheKey = `${profile ?? ""}_${baseName}`;
-    if (this.tableNameCache[cacheKey] === undefined) {
-      const resolved =
-        this.executeQuery<{ name: string }>(
-          `select name from sqlite_master where type='table' and name='${profile}_${baseName}';`,
-        )?.data?.[0]?.name || baseName;
-      this.tableNameCache[cacheKey] = resolved;
-    }
-    return this.tableNameCache[cacheKey];
-  }
-
   public getProjectionOptions(
     queryString: string,
     fieldName: string,
@@ -164,11 +153,11 @@ class TreeClient {
 
     // @ts-expect-error dev
     return options
-      ?.map((option) => option[fieldName.toLowerCase()])
+      ?.map((option) => {
+        return option[fieldName.toLowerCase()];
+      })
       .sort(sortOptions);
   }
-
-  // public getForestTypeByCode: <T>(code: string, fields?: string[], profile?: "" | TreeAppProfile) => T;
 
   public getProjections(
     fields: string[] = ["*"],
@@ -176,13 +165,18 @@ class TreeClient {
   ) {
     let queryString = `select ${fields.join(", ")} from projections`;
     if (Object.keys(filters).length > 0) {
-      queryString = queryString + " " + TreeClient.createFilterString(filters);
+      queryString = `${queryString} ${TreeClient.createFilterString(filters)}`;
     }
     const { data: projections } = this.executeQuery(queryString);
     return projections;
   }
 
-  public getRecommendations(forestType: string, profile?: TreeAppProfile): number[][] {
+  // public getForestTypeByCode: <T>(code: string, fields?: string[], profile?: "" | TreeAppProfile) => T;
+
+  public getRecommendations(
+    forestType: string,
+    profile?: TreeAppProfile,
+  ): number[][] {
     const recommendationTableName = this.getResolvedTableName(
       "recommendations",
       profile,
@@ -193,6 +187,23 @@ class TreeClient {
       `select * from ${recommendationTableName} where foresttype = '${forestType}'`,
     );
     return [...(lists?.[0]?.recommendations ?? emptyLists)];
+  }
+
+  // Resolves a profile-specific table name (e.g. "bl_projections"), falling back
+  // to the base table, and caches the result since it never changes at runtime.
+  public getResolvedTableName(
+    baseName: string,
+    profile?: TreeAppProfile,
+  ): string {
+    const cacheKey = `${profile ?? ""}_${baseName}`;
+    if (this.tableNameCache[cacheKey] === undefined) {
+      const resolved =
+        this.executeQuery<{ name: string }>(
+          `select name from sqlite_master where type='table' and name='${profile}_${baseName}';`,
+        )?.data?.[0]?.name || baseName;
+      this.tableNameCache[cacheKey] = resolved;
+    }
+    return this.tableNameCache[cacheKey];
   }
 
   public getSilverFirAreaByCode(
@@ -213,10 +224,10 @@ class TreeClient {
   ) {
     let queryString = `select ${fields.join(", ")} from ${table}`;
     if (Object.keys(filters).length > 0) {
-      queryString = queryString + " " + TreeClient.createFilterString(filters);
+      queryString = `${queryString} ${TreeClient.createFilterString(filters)}`;
     }
     const { data: forestTypes } = this.executeQuery<T>(
-      queryString + ` ${queryTail}`,
+      `${queryString} ${queryTail}`,
     );
     return forestTypes;
   }
@@ -265,7 +276,10 @@ class TreeClient {
       }
 
       const [lists0, lists1, lists2, lists3] = lists;
-      const transitionLists = this.getRecommendations(transitionForestType, profile);
+      const transitionLists = this.getRecommendations(
+        transitionForestType,
+        profile,
+      );
 
       lists[0] = union(
         intersection(lists0, transitionLists[0]),
@@ -300,16 +314,18 @@ class TreeClient {
   public async load() {
     console.log("Initialising database");
 
-    const fileBuffer = await fetch(this.dbFilePath).then((res) =>
-      res.arrayBuffer(),
-    );
+    const fileBuffer = await fetch(this.dbFilePath).then((res) => {
+      return res.arrayBuffer();
+    });
 
     await (
       initSqlJs as (config: {
         locateFile: () => string;
       }) => Promise<{ Database: new (data?: Uint8Array) => Database }>
     )({
-      locateFile: () => this.wasmFilePath,
+      locateFile: () => {
+        return this.wasmFilePath;
+      },
     }).then((SQL) => {
       this.db = new SQL.Database(new Uint8Array(fileBuffer));
       console.log("Database initialised");
@@ -320,9 +336,9 @@ class TreeClient {
   public off(eventName: string, callback: CustomEventCallback): void {
     const listeners = this.eventListeners[eventName];
     if (listeners) {
-      this.eventListeners[eventName] = listeners.filter(
-        (listener) => listener !== callback,
-      );
+      this.eventListeners[eventName] = listeners.filter((listener) => {
+        return listener !== callback;
+      });
     }
   }
 
@@ -335,16 +351,24 @@ class TreeClient {
 
   sortTreeTypes(lists: number[][]): number[][] {
     const treeTypes = this.getTypes<TreeType>("treetype");
-    const nonresidents = (code: number) =>
-      treeTypes.find((tt) => tt.code === code)?.nonresident;
-    const residents = (code: number) =>
-      !treeTypes.find((tt) => tt.code === code)?.nonresident;
-    return lists.map((trees) =>
-      trees
-        .sort((a, b) => a - b) // by number
+    const nonresidents = (code: number) => {
+      return treeTypes.find((tt) => {
+        return tt.code === code;
+      })?.nonresident;
+    };
+    const residents = (code: number) => {
+      return !treeTypes.find((tt) => {
+        return tt.code === code;
+      })?.nonresident;
+    };
+    return lists.map((trees) => {
+      return trees
+        .sort((a, b) => {
+          return a - b;
+        }) // by number
         .filter(residents)
-        .concat(trees.filter(nonresidents)),
-    );
+        .concat(trees.filter(nonresidents));
+    });
   }
 }
 

@@ -1,12 +1,7 @@
-/* eslint-disable no-unused-vars */
-import { AltitudinalZoneCode, ForestEcoregionCode } from "../types";
+import type { AltitudinalZoneCode, ForestEcoregionCode } from "../types";
 
-type AzLookup = {
-  [key in AltitudinalZoneCode]?: string;
-};
-type AzFeLookup = {
-  [key in ForestEcoregionCode]: AzLookup;
-};
+type AzLookup = Partial<Record<AltitudinalZoneCode, string>>;
+type AzFeLookup = Record<ForestEcoregionCode, AzLookup>;
 
 export const altitudinalZoneForestEcoregionLookup: AzFeLookup = {
   1: {

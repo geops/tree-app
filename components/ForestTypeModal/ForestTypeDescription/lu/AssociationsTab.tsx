@@ -16,11 +16,13 @@ function AssociationsTab({
   onForestTypeChange: () => void;
 }) {
   const { t } = useTranslation();
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
   const isMobile = useIsMobile();
-  const treeClient = useStore((state) => state.treeClient);
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   const associationGroup = treeClient.getTypes<LuAssociationGroup>(
     "lu_associationgroup",
     undefined,

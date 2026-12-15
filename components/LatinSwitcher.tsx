@@ -18,8 +18,12 @@ function LatinSwitcher({
   label?: React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const latinActive = useStore((state) => state.latinActive);
-  const setLatinActive = useStore((state) => state.setLatinActive);
+  const latinActive = useStore((state) => {
+    return state.latinActive;
+  });
+  const setLatinActive = useStore((state) => {
+    return state.setLatinActive;
+  });
 
   return (
     <Switch

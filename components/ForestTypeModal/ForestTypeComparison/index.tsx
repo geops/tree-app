@@ -6,9 +6,15 @@ import BlForestTypeComparison from "./bl";
 import LuForestTypeComparison from "./lu";
 function ForestTypeComparison() {
   const { t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
-  if (activeProfile === "lu") return <LuForestTypeComparison />;
-  if (activeProfile === "bl") return <BlForestTypeComparison />;
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  if (activeProfile === "lu") {
+    return <LuForestTypeComparison />;
+  }
+  if (activeProfile === "bl") {
+    return <BlForestTypeComparison />;
+  }
   return <p>{t("forestTypeModal.noComparisonMessage")}</p>;
 }
 

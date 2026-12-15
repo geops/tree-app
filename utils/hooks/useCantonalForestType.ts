@@ -3,8 +3,12 @@ import { useEffect, useState } from "react";
 import useStore from "@/store";
 
 function useCantonalForestType(): null | string {
-  const location = useStore((state) => state.location);
-  const activeProfile = useStore((state) => state.activeProfile);
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const [cantonalForestType, setCantonalForestType] = useState<null | string>(
     null,
   );

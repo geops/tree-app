@@ -2,16 +2,19 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TreeAppLanguage } from "@/i18n/i18next";
 import useStore from "@/store";
 
-import Dropdown, { DropdownOption, DropdownProps } from "./ui/Dropdown";
+import Dropdown from "./ui/Dropdown";
 import Input from "./ui/Input";
 
 import type {
   AltitudinalZone,
   AltitudinalZoneCode,
 } from "@geops/tree-lib/types";
+
+import type { TreeAppLanguage } from "@/i18n/i18next";
+
+import type { DropdownOption, DropdownProps } from "./ui/Dropdown";
 
 interface AzfProps extends DropdownProps<DropdownOption> {
   isTarget?: boolean;
@@ -26,15 +29,22 @@ function AltitudinalZoneField({
   ...props
 }: AzfProps) {
   const { i18n, t } = useTranslation();
-  const location = useStore((state) => state.location);
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const treeClient = useStore((state) => state.treeClient);
-  const projectionMode = useStore((state) => state.projectionMode);
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
   const pathName = usePathname();
-  const azProperty = useMemo(
-    () => (isTarget ? "targetAltitudinalZone" : "altitudinalZone"),
-    [isTarget],
-  );
+  const azProperty = useMemo(() => {
+    return isTarget ? "targetAltitudinalZone" : "altitudinalZone";
+  }, [isTarget]);
   const opts = useStore((state) => {
     if (optionsSource === "location") {
       return state.locationResult.options.altitudinalZone;
@@ -46,24 +56,34 @@ function AltitudinalZoneField({
   });
 
   const options = useMemo(() => {
-    if ((projectionMode === "m" && !isTransition) || !opts?.length) return [];
+    if ((projectionMode === "m" && !isTransition) || !opts?.length) {
+      return [];
+    }
     const altitudinalZones = treeClient.getTypes<AltitudinalZone>(
       "altitudinalzone",
       ["code", i18n.language],
       opts?.length
         ? {
-            code: `IN (${opts?.map((az) => `'${az}'`).join(", ")})`,
+            code: `IN (${opts
+              ?.map((az) => {
+                return `'${az}'`;
+              })
+              .join(", ")})`,
           }
         : undefined,
     );
 
     return (
       altitudinalZones
-        .filter((az) => opts?.includes(az.code))
-        .map((az) => ({
-          label: az[i18n.language as TreeAppLanguage],
-          value: az.code,
-        })) ?? []
+        .filter((az) => {
+          return opts?.includes(az.code);
+        })
+        .map((az) => {
+          return {
+            label: az[i18n.language as TreeAppLanguage],
+            value: az.code,
+          };
+        }) ?? []
     );
   }, [opts, i18n.language, treeClient, projectionMode, isTransition]);
 
@@ -111,7 +131,11 @@ function AltitudinalZoneField({
         });
       }}
       options={options}
-      value={options.find((opt) => opt.value === compareVal) ?? null}
+      value={
+        options.find((opt) => {
+          return opt.value === compareVal;
+        }) ?? null
+      }
       {...props}
     />
   );

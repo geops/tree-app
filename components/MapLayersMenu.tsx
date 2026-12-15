@@ -25,10 +25,11 @@ import type { TreeAppLanguage } from "@/i18n/i18next";
 
 import type { TreeAppLayerSpecification } from "./spatial/components/layer/LayersProvider";
 
-const getLayersByGroup = (group: string) =>
-  mapStyle.layers.filter(
-    (l: TreeAppLayerSpecification) => l.metadata && l.metadata.group === group,
-  );
+const getLayersByGroup = (group: string) => {
+  return mapStyle.layers.filter((l: TreeAppLayerSpecification) => {
+    return l.metadata?.group === group;
+  });
+};
 
 function LegendModal({
   layerStyle,
@@ -38,17 +39,19 @@ function LegendModal({
   const {
     i18n: { language: lng },
   } = useTranslation();
-  const treeClient = useStore((state) => state.treeClient);
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
 
-  const info = useMemo(
-    () => (type: string, code?: null | string) =>
-      treeClient.getTypes<TranslatedTypeRecord>(
+  const info = useMemo(() => {
+    return (type: string, code?: null | string) => {
+      return treeClient.getTypes<TranslatedTypeRecord>(
         `${type.toLowerCase()}`,
         ["code", lng],
         code ? { code: `= '${code}'` } : undefined,
-      ),
-    [lng, treeClient],
-  );
+      );
+    };
+  }, [lng, treeClient]);
 
   const legend = useMemo(() => {
     if (!layerStyle?.metadata) {
@@ -76,20 +79,24 @@ function LegendModal({
             }
             return row;
           })
-          .filter((row) => row.label)
+          .filter((row) => {
+            return row.label;
+          })
       : null;
   }, [info, layerStyle.metadata, layerStyle.paint, lng]);
   return (
     <ul>
-      {legend?.map(({ color, label }) => (
-        <li className="flex items-center gap-2" key={label}>
-          <div
-            className="h-5 w-5 rounded border border-gray-200"
-            style={{ backgroundColor: color }}
-          />
-          {label}
-        </li>
-      ))}
+      {legend?.map(({ color, label }) => {
+        return (
+          <li className="flex items-center gap-2" key={label}>
+            <div
+              className="h-5 w-5 rounded border border-gray-200"
+              style={{ backgroundColor: color }}
+            />
+            {label}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -120,7 +127,9 @@ function LayertreeItem({
         checked={active}
         className={className}
         label={active ? <b>{label}</b> : label}
-        onChange={(checked: boolean) => onChange(checked)}
+        onChange={(checked: boolean) => {
+          return onChange(checked);
+        }}
       />
       {hasLegend ? (
         <InfoModal
@@ -144,15 +153,27 @@ function MapLayersMenu() {
   const { t } = useTranslation();
   const { maplibreLayer: layer, userLocationsLayer } =
     useContext(LayersContext);
-  const mapLayers = useStore((state) => state.mapLayers);
-  const setMapLayers = useStore((state) => state.setMapLayers);
-  const azLayer = useStore((state) => state.azLayer);
-  const activeProfile = useStore((state) => state.activeProfile);
+  const mapLayers = useStore((state) => {
+    return state.mapLayers;
+  });
+  const setMapLayers = useStore((state) => {
+    return state.setMapLayers;
+  });
+  const azLayer = useStore((state) => {
+    return state.azLayer;
+  });
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const mlStyle = getStyle(mapLayers, activeProfile);
 
   useEffect(() => {
-    if (!layer?.maplibreMap) return;
-    if (!layer?.maplibreMap?.getStyle()) return;
+    if (!layer?.maplibreMap) {
+      return;
+    }
+    if (!layer?.maplibreMap?.getStyle()) {
+      return;
+    }
     layer?.maplibreMap.setStyle({ ...mlStyle });
   }, [layer, mlStyle]);
 
@@ -194,18 +215,28 @@ function MapLayersMenu() {
                           setMapLayers(
                             active
                               ? [...mapLayers, lyr.id]
-                              : mapLayers.filter((l) => l !== lyr.id),
+                              : mapLayers.filter((l) => {
+                                  return l !== lyr.id;
+                                }),
                           );
                         }}
                       />
                     );
                   })}
                   <LayertreeItem
-                    active={azLayers.some((l) => mapLayers.includes(l))}
+                    active={azLayers.some((l) => {
+                      return mapLayers.includes(l);
+                    })}
                     label={t("map.altitudinalZones")}
-                    layer={mapStyle.layers.find((l) => l.id === "azt")!}
+                    layer={
+                      mapStyle.layers.find((l) => {
+                        return l.id === "azt";
+                      })!
+                    }
                     onChange={(active) => {
-                      const nonAzLayers = mapLayers.filter((l) => !getIsAz(l));
+                      const nonAzLayers = mapLayers.filter((l) => {
+                        return !getIsAz(l);
+                      });
                       setMapLayers(
                         !active ? nonAzLayers : [...nonAzLayers, azLayer],
                       );
@@ -220,16 +251,21 @@ function MapLayersMenu() {
                         };
                       })}
                       onChange={(value) => {
-                        if (mapLayers.includes(value)) return;
+                        if (mapLayers.includes(value)) {
+                          return;
+                        }
                         setMapLayers([
-                          ...mapLayers.filter((l) => !getIsAz(l)),
+                          ...mapLayers.filter((l) => {
+                            return !getIsAz(l);
+                          }),
                           value,
                         ]);
                       }}
                       // @ts-expect-error Let value be null in order to deselect all options when deactivating the main AZ layer
                       value={
-                        azLayers.find((item) => mapLayers.includes(item)) ??
-                        null
+                        azLayers.find((item) => {
+                          return mapLayers.includes(item);
+                        }) ?? null
                       }
                     />
                   </div>
@@ -253,9 +289,9 @@ function MapLayersMenu() {
                               ...mapLayers,
                               userLocationsLayer.get("id") as string,
                             ]
-                          : mapLayers.filter(
-                              (l) => l !== userLocationsLayer.get("id"),
-                            ),
+                          : mapLayers.filter((l) => {
+                              return l !== userLocationsLayer.get("id");
+                            }),
                       );
                     }}
                   />

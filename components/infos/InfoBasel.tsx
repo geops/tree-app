@@ -99,7 +99,9 @@ export default function InfoBasel() {
       </p>
       <DataTable
         data={tableData}
-        getLabel={(index) => indicatorLabels[index]}
+        getLabel={(index) => {
+          return indicatorLabels[index];
+        }}
       />
       <br />
       <p>

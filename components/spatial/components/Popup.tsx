@@ -22,7 +22,9 @@ function Popup({ children, position }: PopupProps) {
     overlay.setElement(popup.current!);
     map?.addOverlay(overlay);
   }, [map]);
-  useEffect(() => overlay.setPosition(position), [position]);
+  useEffect(() => {
+    return overlay.setPosition(position);
+  }, [position]);
   return <div ref={popup}>{children}</div>;
 }
 
