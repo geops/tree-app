@@ -1,8 +1,9 @@
 import { Button } from "@headlessui/react";
 import { Field } from "@headlessui/react";
-import { ReactNode } from "react";
 
 import Label from "./Label";
+
+import type { ReactNode } from "react";
 
 export interface ButtonGroupItem {
   active?: boolean;
@@ -43,17 +44,19 @@ function ButtonGroup({
     <Field className="h-auto">
       {label && <Label>{label}</Label>}
       <div className={`flex ${className}`}>
-        {items?.map((item, index) => (
-          <Button
-            className={`rounded-0 f h-inherit w-full border-2 border-primary-500 p-2.5 text-sm font-bold first:rounded-l-lg last:rounded-r-lg hover:border-primary-200 sm:w-auto sm:text-base ${item.active ? activeClasses : notActiveClasses} ${disabledClasses} ${item.className}`}
-            disabled={item.disabled}
-            key={index}
-            onClick={item.onClick}
-            title={item.title}
-          >
-            {item.label}
-          </Button>
-        )) ?? children}
+        {items?.map((item, index) => {
+          return (
+            <Button
+              className={`rounded-0 f h-inherit w-full border-2 border-primary-500 p-2.5 text-sm font-bold first:rounded-l-lg last:rounded-r-lg hover:border-primary-200 sm:w-auto sm:text-base ${item.active ? activeClasses : notActiveClasses} ${disabledClasses} ${item.className}`}
+              disabled={item.disabled}
+              key={index}
+              onClick={item.onClick}
+              title={item.title}
+            >
+              {item.label}
+            </Button>
+          );
+        }) ?? children}
       </div>
     </Field>
   );

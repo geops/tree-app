@@ -1,8 +1,8 @@
 import { Field, Input as HUIInput } from "@headlessui/react";
-import { InputProps as HUIInputProps } from "@headlessui/react";
 
 import Label from "./Label";
 
+import type { InputProps as HUIInputProps } from "@headlessui/react";
 import type { ReactNode } from "react";
 
 interface InputProps extends Omit<HUIInputProps, "className"> {

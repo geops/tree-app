@@ -3,11 +3,11 @@ import * as maplibregl from "maplibre-gl";
 import Layer from "ol/layer/Layer";
 import Source from "ol/source/Source";
 
-import { MaplibreStyleType, OlMapType } from "@/utils/types/definitions";
-
 import MaplibreRenderer from "../../renderer/MapLibre";
 
-import { TreeAppLayerSpecification } from "./LayersProvider";
+import type { MaplibreStyleType, OlMapType } from "@/utils/types/definitions";
+
+import type { TreeAppLayerSpecification } from "./LayersProvider";
 
 type MaplibreLayerVisibility = "none" | "visible" | undefined;
 
@@ -21,9 +21,9 @@ interface MaplibreLayerOptions {
 
 // @ts-expect-error Fix and remove later
 class MaplibreLayer extends Layer {
-  private renderer_: MaplibreRenderer;
   public map: null | OlMapType;
   public maplibreMap: maplibregl.Map;
+  private renderer_: MaplibreRenderer;
   constructor({ container, map, style, ...options }: MaplibreLayerOptions) {
     super({ ...options, source: new Source({}) });
 
@@ -57,26 +57,35 @@ class MaplibreLayer extends Layer {
 
     this.map = map;
 
-    // eslint-disable-next-line no-underscore-dangle
     this.renderer_ = new MaplibreRenderer({ layer: this });
   }
 
   getLayersAreLoaded() {
     const layers = (
       (this.maplibreMap.getStyle().layers || []) as [TreeAppLayerSpecification]
-    ).filter((l) => l.metadata?.group === "main");
+    ).filter((l) => {
+      return l.metadata?.group === "main";
+    });
 
-    const loadedLayers = layers.map((layer) => ({
-      id: layer.id,
-      loaded: false,
-    }));
+    const loadedLayers = layers.map((layer) => {
+      return {
+        id: layer.id,
+        loaded: false,
+      };
+    });
     layers.forEach((layer) => {
       this.waitForVectorTileLayerToRender(layer.id, () => {
-        const styleLayer = loadedLayers.find((l) => l.id === layer.id);
+        const styleLayer = loadedLayers.find((l) => {
+          return l.id === layer.id;
+        });
         if (styleLayer) {
           styleLayer.loaded = true;
         }
-        if (loadedLayers.every((l) => l.loaded)) {
+        if (
+          loadedLayers.every((l) => {
+            return l.loaded;
+          })
+        ) {
           this.dispatchEvent("loadend");
         }
       });
@@ -114,7 +123,7 @@ class MaplibreLayer extends Layer {
     }
 
     const source = this.maplibreMap.getSource(sourceId);
-    if (!source || source.type !== "vector") {
+    if (!source || source?.type !== "vector") {
       console.warn(`Source "${sourceId}" is not a vector source.`);
       return;
     }

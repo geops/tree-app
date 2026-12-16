@@ -25,25 +25,35 @@ const vegetationMapping = cantonalMappings?.bl?.vegetation;
 
 function BaselForestTypeComparison() {
   const { t } = useTranslation();
-  const forestTypeComparison = useStore((state) => state.forestTypeComparison);
-  const setForestTypeModal = useStore((state) => state.setForestTypeModal);
-  const setForestTypeComparison = useStore(
-    (state) => state.setForestTypeComparison,
-  );
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
-  const treeClient = useStore((state) => state.treeClient);
+  const forestTypeComparison = useStore((state) => {
+    return state.forestTypeComparison;
+  });
+  const setForestTypeModal = useStore((state) => {
+    return state.setForestTypeModal;
+  });
+  const setForestTypeComparison = useStore((state) => {
+    return state.setForestTypeComparison;
+  });
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   const isMobile = useIsMobile();
 
   const [options, data] = useMemo(() => {
     const forestTypes = treeClient.getTypes<BlForestType>("bl_foresttype");
     return [
-      forestTypes?.map((ft) => ({
-        label: `${ft.code} - ${ft.de}`,
-        value: ft.code,
-      })),
-      forestTypes?.filter((ft) => forestTypeComparison?.includes(ft.code)),
+      forestTypes?.map((ft) => {
+        return {
+          label: `${ft.code} - ${ft.de}`,
+          value: ft.code,
+        };
+      }),
+      forestTypes?.filter((ft) => {
+        return forestTypeComparison?.includes(ft.code);
+      }),
     ];
   }, [treeClient, forestTypeComparison]);
 
@@ -52,14 +62,18 @@ function BaselForestTypeComparison() {
     if (
       !(
         data.length === forestTypeComparison.length &&
-        data.every((ft) => forestTypeComparison.includes(ft.code))
+        data.every((ft) => {
+          return forestTypeComparison.includes(ft.code);
+        })
       )
     ) {
-      setForestTypeComparison(data.map((ft) => ft.code));
+      setForestTypeComparison(
+        data.map((ft) => {
+          return ft.code;
+        }),
+      );
     }
   }, [data, setForestTypeComparison, forestTypeComparison]);
-
-  console.log(data);
 
   return (
     <div>
@@ -69,142 +83,170 @@ function BaselForestTypeComparison() {
         {!isMobile && (
           <Table.Row>
             <HeaderCell>Standortstyp</HeaderCell>
-            {data.map((ft) => (
-              <HeaderCell key={ft.code}>
-                <ForestTypeLink code={ft.code} />
-              </HeaderCell>
-            ))}
+            {data.map((ft) => {
+              return (
+                <HeaderCell key={ft.code}>
+                  <ForestTypeLink code={ft.code} />
+                </HeaderCell>
+              );
+            })}
           </Table.Row>
         )}
         <Table.Row className="border-t-0 md:border-t">
           <HeaderCell>Lateinische Bezeichnung</HeaderCell>
-          {data.map((ft, idx, arr) => (
-            <ComparisonCell
-              className="align-middle"
-              code={ft.code}
-              data={ft.la}
-              footer={isMobile && idx + 1 !== arr.length && <br />}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft, idx, arr) => {
+            return (
+              <ComparisonCell
+                className="align-middle"
+                code={ft.code}
+                data={ft.la}
+                footer={isMobile && idx + 1 !== arr.length && <br />}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Laubholzanteil</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              className="align-middle"
-              code={ft.code}
-              data={ft.tilleringhardwood}
-              key={ft.code}
-              unit="%"
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                className="align-middle"
+                code={ft.code}
+                data={ft.tilleringhardwood}
+                key={ft.code}
+                unit="%"
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row className="!border-t border-b-0">
           <HeaderCell>Als Hauptbaumart geeignet</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              className="align-middle"
-              code={ft.code}
-              data={
-                getTilleringTreeTypes(ft?.tilleringtreetypes, "D") ?? undefined
-              }
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                className="align-middle"
+                code={ft.code}
+                data={
+                  getTilleringTreeTypes(ft?.tilleringtreetypes, "D") ??
+                  undefined
+                }
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row className="border-b-0 border-t-0">
           <HeaderCell>Als Nebenbaumart geeignet</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              className="align-middle"
-              code={ft.code}
-              data={
-                getTilleringTreeTypes(ft?.tilleringtreetypes, "N") ?? undefined
-              }
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                className="align-middle"
+                code={ft.code}
+                data={
+                  getTilleringTreeTypes(ft?.tilleringtreetypes, "N") ??
+                  undefined
+                }
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row className="border-b-0 border-t-0">
           <HeaderCell>Baumart mitpflegen</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              className="align-middle"
-              code={ft.code}
-              data={
-                getTilleringTreeTypes(ft?.tilleringtreetypes, "S") ?? undefined
-              }
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                className="align-middle"
+                code={ft.code}
+                data={
+                  getTilleringTreeTypes(ft?.tilleringtreetypes, "S") ??
+                  undefined
+                }
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row className="border-b-0 border-t-0">
           <HeaderCell>Gastbaumart, als Hauptbaumart geeignet</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              className="align-middle"
-              code={ft.code}
-              data={
-                getTilleringTreeTypes(ft?.tilleringtreetypes, "G") ?? undefined
-              }
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                className="align-middle"
+                code={ft.code}
+                data={
+                  getTilleringTreeTypes(ft?.tilleringtreetypes, "G") ??
+                  undefined
+                }
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Eigenschaften</HeaderCell>
-          {data.map((ft, idx, arr) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.properties}
-              footer={isMobile && idx + 1 !== arr.length && <br />}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft, idx, arr) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.properties}
+                footer={isMobile && idx + 1 !== arr.length && <br />}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Bestockungsziele</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.tillering ?? undefined}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.tillering ?? undefined}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Verjüngung und Entwicklung</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.forestryrejuvdev ?? undefined}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.forestryrejuvdev ?? undefined}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Pflege</HeaderCell>
-          {data.map((ft, idx, arr) => (
-            <ComparisonCell
-              className="md:max-w-32 md:overflow-hidden"
-              code={ft.code}
-              data={ft.forestrycare ?? undefined}
-              footer={isMobile && idx + 1 !== arr.length && <br />}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft, idx, arr) => {
+            return (
+              <ComparisonCell
+                className="md:max-w-32 md:overflow-hidden"
+                code={ft.code}
+                data={ft.forestrycare ?? undefined}
+                footer={isMobile && idx + 1 !== arr.length && <br />}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>{t("bl.forestType.descriptionNaturalForest")}</HeaderCell>
-          {data.map((ft, idx, arr) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.descriptionnaturalforest ?? undefined}
-              footer={isMobile && idx + 1 !== arr.length && <br />}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft, idx, arr) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.descriptionnaturalforest ?? undefined}
+                footer={isMobile && idx + 1 !== arr.length && <br />}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Übergänge zu</HeaderCell>
@@ -213,7 +255,11 @@ function BaselForestTypeComparison() {
               "bl_foresttype",
               undefined,
               {
-                code: `in (${ft.transitions.map((c) => `'${c}'`).toString()})`,
+                code: `in (${ft.transitions
+                  .map((c) => {
+                    return `'${c}'`;
+                  })
+                  .toString()})`,
               },
             );
             return (
@@ -235,83 +281,99 @@ function BaselForestTypeComparison() {
         </Table.Row>
         <Table.Row>
           <HeaderCell>Höhenverbreitung</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.heightdispersion ?? undefined}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.heightdispersion ?? undefined}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Standort</HeaderCell>
-          {data.map((ft, idx, arr) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.location ?? undefined}
-              footer={isMobile && idx + 1 !== arr.length && <br />}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft, idx, arr) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.location ?? undefined}
+                footer={isMobile && idx + 1 !== arr.length && <br />}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Geologie</HeaderCell>
-          {data.map((ft, idx, arr) => (
-            <ComparisonCell
-              code={ft.code}
-              data={ft.geology ?? undefined}
-              footer={isMobile && idx + 1 !== arr.length && <br />}
-              key={ft.code}
-            />
-          ))}
+          {data.map((ft, idx, arr) => {
+            return (
+              <ComparisonCell
+                code={ft.code}
+                data={ft.geology ?? undefined}
+                footer={isMobile && idx + 1 !== arr.length && <br />}
+                key={ft.code}
+              />
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>{t("forestType.terrain")}</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell code={ft.code} key={ft.code}>
-              <Relief code={ft.code} />
-            </ComparisonCell>
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell code={ft.code} key={ft.code}>
+                <Relief code={ft.code} />
+              </ComparisonCell>
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Vegetation</HeaderCell>
           <>
-            {data.map((ft, idx, arr) => (
-              <ComparisonCell
-                code={ft.code}
-                data={ft.vegetation ?? undefined}
-                footer={isMobile && idx + 1 !== arr.length && <br />}
-                key={ft.code}
-              />
-            ))}
+            {data.map((ft, idx, arr) => {
+              return (
+                <ComparisonCell
+                  code={ft.code}
+                  data={ft.vegetation ?? undefined}
+                  footer={isMobile && idx + 1 !== arr.length && <br />}
+                  key={ft.code}
+                />
+              );
+            })}
           </>
         </Table.Row>
         <Table.Row>
           <HeaderCell>Hangneigung & Exposition</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell code={ft.code} key={ft.code}>
-              <Site className={`py-2 sm:max-w-40`} data={ft.expoandaspect} />
-            </ComparisonCell>
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell code={ft.code} key={ft.code}>
+                <Site className={`py-2 sm:max-w-40`} data={ft.expoandaspect} />
+              </ComparisonCell>
+            );
+          })}
         </Table.Row>
         <Table.Row>
           <HeaderCell>Zeigerartengruppen</HeaderCell>
-          {data.map((ft) => (
-            <ComparisonCell code={ft.code} key={ft.code}>
-              {vegetationMapping?.map((indicator, idx) => {
-                const value = soilIconTranslator(ft.vegetationindicator?.[idx]);
-                return (
-                  <span
-                    className={`flex min-w-20 justify-between gap-2.5 ${value ? "opacity-100" : "opacity-40"}`}
-                    key={`${ft.code}-${indicator}`}
-                  >
-                    {indicator.toUpperCase()}
-                    {value && <SoilIcon size={10} value={value} />}
-                  </span>
-                );
-              })}
-            </ComparisonCell>
-          ))}
+          {data.map((ft) => {
+            return (
+              <ComparisonCell code={ft.code} key={ft.code}>
+                {vegetationMapping?.map((indicator, idx) => {
+                  const value = soilIconTranslator(
+                    ft.vegetationindicator?.[idx],
+                  );
+                  return (
+                    <span
+                      className={`flex min-w-20 justify-between gap-2.5 ${value ? "opacity-100" : "opacity-40"}`}
+                      key={`${ft.code}-${indicator}`}
+                    >
+                      {indicator.toUpperCase()}
+                      {value && <SoilIcon size={10} value={value} />}
+                    </span>
+                  );
+                })}
+              </ComparisonCell>
+            );
+          })}
         </Table.Row>
       </Table>
     </div>

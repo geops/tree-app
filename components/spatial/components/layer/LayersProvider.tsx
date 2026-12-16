@@ -1,10 +1,6 @@
 import OLTile from "ol/layer/Tile";
 import OLVector from "ol/layer/Vector";
-import VectorLayer from "ol/layer/Vector";
-import OLVectorTile from "ol/layer/VectorTile";
-import OlVectorSource from "ol/source/Vector";
 import VectorSource from "ol/source/Vector";
-import OLVectorTileSource from "ol/source/VectorTile";
 import XYZSource from "ol/source/XYZ";
 import { Icon, Style } from "ol/style";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -29,6 +25,10 @@ import type {
   SymbolLayerSpecification,
 } from "maplibre-gl";
 import type { FeatureLike } from "ol/Feature";
+import type VectorLayer from "ol/layer/Vector";
+import type OLVectorTile from "ol/layer/VectorTile";
+import type OlVectorSource from "ol/source/Vector";
+import type OLVectorTileSource from "ol/source/VectorTile";
 import type { StyleLike } from "ol/style/Style";
 
 interface Metadata {
@@ -86,12 +86,12 @@ export const getStyle = (
   activeProfile: TreeAppProfile = "ch",
 ) => {
   const layers = mapStyle.layers.map((layer: TreeAppLayerSpecification) => {
-    const currentSourceLayers = mapStyle.layers.filter((l) =>
-      sourceLayers.includes(l.id),
-    );
-    const isSourceLayer = !!currentSourceLayers.find(
-      (l) => l["source-layer"] === layer["source-layer"],
-    );
+    const currentSourceLayers = mapStyle.layers.filter((l) => {
+      return sourceLayers.includes(l.id);
+    });
+    const isSourceLayer = !!currentSourceLayers.find((l) => {
+      return l["source-layer"] === layer["source-layer"];
+    });
     const paint = { ...layer.paint };
     if (layer.type === "fill") {
       paint["fill-opacity"] = isSourceLayer ? 0.5 : 0.0;
@@ -112,7 +112,6 @@ export const getStyle = (
       ];
     }
     if (/^ft_label$/.test(layer.id)) {
-      // eslint-disable-next-line no-param-reassign
       layer.layout["text-field"] = [
         "case",
         ["has", `code_${activeProfile}`],
@@ -140,15 +139,23 @@ export const getStyle = (
 };
 
 function useMapLibreLayer() {
-  const mapLayers = useStore((state) => state.mapLayers);
-  const activeProfile = useStore((state) => state.activeProfile);
+  const mapLayers = useStore((state) => {
+    return state.mapLayers;
+  });
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const map = useContext(MapContext);
   const [container, setContainer] = useState<HTMLElement>();
   const [layer, setLayer] = useState<MaplibreLayer>();
-  map.on("change:target", () => setContainer(map.getTargetElement()));
+  map.on("change:target", () => {
+    return setContainer(map.getTargetElement());
+  });
 
   useEffect(() => {
-    const resizeListener = () => layer?.maplibreMap.resize();
+    const resizeListener = () => {
+      return layer?.maplibreMap.resize();
+    };
     if (container && !layer) {
       const maplibreLayer = new MaplibreLayer({
         container,
@@ -196,7 +203,9 @@ function useVectorLayer(
     setLayer(vectorLayer);
     if (typeof layerStyle === "function") {
       // @ts-expect-error dev
-      vectorLayer.setStyle((feature) => layerStyle(feature, vectorLayer));
+      vectorLayer.setStyle((feature) => {
+        return layerStyle(feature, vectorLayer);
+      });
     } else {
       vectorLayer.setStyle(layerStyle);
     }
@@ -250,8 +259,9 @@ function LayersProvider({ children }: LayersProvider) {
   const markerLayer = useVectorLayer("l", locationMarker);
   const userLocationsLayer = useVectorLayer("ul", getUserLocationMarker);
 
-  if (!maplibreLayer || !baseLayer || !userLocationsLayer || !markerLayer)
+  if (!maplibreLayer || !baseLayer || !userLocationsLayer || !markerLayer) {
     return null;
+  }
 
   return (
     <LayersContext.Provider

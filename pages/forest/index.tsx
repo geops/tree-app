@@ -15,10 +15,12 @@ import type { TreeAppLanguage } from "@/i18n/i18next";
 
 function Index() {
   const { i18n } = useTranslation();
-  const tc = useStore((state) => state.treeClient);
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
+  const tc = useStore((state) => {
+    return state.treeClient;
+  });
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
 
   const [forestType, setForestType] = useState<string>("");
   const ftOptions = useMemo(() => {
@@ -54,15 +56,21 @@ function Index() {
           closeMenuOnSelect
           component="combobox"
           isClearable
-          onChange={(opt) => setForestType((opt as DropdownOption)?.value)}
+          onChange={(opt) => {
+            return setForestType((opt as DropdownOption)?.value);
+          }}
           options={ftOptions}
-          value={ftOptions.find((opt) => opt.value === forestType)}
+          value={ftOptions.find((opt) => {
+            return opt.value === forestType;
+          })}
         />
       )}
       {forestType && (
         <Button
           className="!px-2 !py-2"
-          onClick={() => setForestTypeDescription(forestType)}
+          onClick={() => {
+            return setForestTypeDescription(forestType);
+          }}
         >
           <InfoIcon color="white" />
         </Button>

@@ -12,7 +12,6 @@ import type {
 } from "@geops/tree-lib/types";
 import type { StateCreator } from "zustand";
 
-import type { Location } from "../index";
 import type { AppStore, ProjectionResult } from "../index";
 
 const triggerFields = [
@@ -23,8 +22,8 @@ const triggerFields = [
 ];
 
 function runProject() {
-  return (create: StateCreator<AppStore>): StateCreator<AppStore> =>
-    (set, get, api) => {
+  return (create: StateCreator<AppStore>): StateCreator<AppStore> => {
+    return (set, get, api) => {
       let prevState = get(); // Store the previous state
       let isMiddlewareUpdating = false; // Flag to track middleware-originated updates
       let isFirstRun = true;
@@ -48,7 +47,9 @@ function runProject() {
 
           // We run the projection when the location data changes and when the app loads
           if (
-            triggerFields.some((field) => updatedFields.includes(field)) ||
+            triggerFields.some((field) => {
+              return updatedFields.includes(field);
+            }) ||
             isFirstRun ||
             prevState?.activeProfile !== get()?.activeProfile
           ) {
@@ -66,7 +67,7 @@ function runProject() {
             const location =
               projectionMode === "m"
                 ? { ...mapLocation }
-                : ({ ...mapLocation, ...formLocation } as Location);
+                : { ...mapLocation, ...formLocation };
 
             if (!isFirstRun) {
               removeIdUrlParam();
@@ -197,6 +198,7 @@ function runProject() {
       // Return the modified store with the wrapped set function
       return create(wrappedSet, get, api);
     };
+  };
 }
 
 export default runProject;

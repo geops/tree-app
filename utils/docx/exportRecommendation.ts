@@ -1,7 +1,6 @@
 import {
   Document,
   ExternalHyperlink,
-  FileChild,
   HeadingLevel,
   Packer,
   Paragraph,
@@ -22,6 +21,7 @@ import type {
   ForestType,
   LuForestType,
 } from "@geops/tree-lib/types";
+import type { FileChild } from "docx";
 
 import type { TreeAppLanguage } from "@/i18n/i18next";
 
@@ -29,7 +29,9 @@ type AnyForestType = BlForestType | ForestType | LuForestType;
 
 export const exportRecommendation = async (
   language: TreeAppLanguage,
-  t: (string: string) => string = (string) => string,
+  t: (string: string) => string = (string) => {
+    return string;
+  },
 ) => {
   const {
     activeProfile,
@@ -57,7 +59,11 @@ export const exportRecommendation = async (
   );
 
   const coordinates = writeLine(
-    `${location.coordinate?.map((val) => val.toFixed()).join(", ")}`,
+    `${location.coordinate
+      ?.map((val) => {
+        return val.toFixed();
+      })
+      .join(", ")}`,
     `${t("export.coordinate")}`,
   );
 

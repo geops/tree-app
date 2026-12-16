@@ -2,7 +2,9 @@ import { Button as HuiButton } from "@headlessui/react";
 
 import PdfViewer from "../PdfViewer";
 import Button from "../ui/Button";
-import Modal, { TriggerProps, useModalContext } from "../ui/Modal";
+import Modal, { useModalContext } from "../ui/Modal";
+
+import type { TriggerProps } from "../ui/Modal";
 
 interface Props {
   href: string;

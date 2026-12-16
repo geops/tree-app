@@ -20,17 +20,23 @@ const vegetationMapping = cantonalMappings?.bl?.vegetation;
 
 function LocationTab({ data }: { data: BlForestType }) {
   const { t } = useTranslation();
-  const treeClient = useStore((state) => state.treeClient);
-  const setForestTypeDescription = useStore(
-    (state) => state.setForestTypeDescription,
-  );
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
+  const setForestTypeDescription = useStore((state) => {
+    return state.setForestTypeDescription;
+  });
   const isMobile = useIsMobile();
   const transitions = useMemo(() => {
     const forestSubTypes = treeClient.getTypes<BlForestType>(
       "bl_foresttype",
       undefined,
       {
-        code: `in (${data.transitions.map((c) => `'${c}'`).toString()})`,
+        code: `in (${data.transitions
+          .map((c) => {
+            return `'${c}'`;
+          })
+          .toString()})`,
       },
     );
     return forestSubTypes;
@@ -101,7 +107,9 @@ function LocationTab({ data }: { data: BlForestType }) {
         <Table.Cell>
           <ForestTypeLinksList
             forestTypes={transitions}
-            onClick={(evt, code) => setForestTypeDescription(code)}
+            onClick={(evt, code) => {
+              return setForestTypeDescription(code);
+            }}
           />
         </Table.Cell>
       </Table.Row>
@@ -144,13 +152,13 @@ function LocationTab({ data }: { data: BlForestType }) {
         <Table.Cell>
           <DataTable
             data={data.vegetationindicator}
-            getLabel={(i) =>
-              `${vegetationMapping?.[i]?.toUpperCase()}: ${
+            getLabel={(i) => {
+              return `${vegetationMapping?.[i]?.toUpperCase()}: ${
                 t(
                   `bl.forestType.vegetationIndicators.${vegetationMapping?.[i]}`,
                 ) as string
-              }`
-            }
+              }`;
+            }}
             getValue={soilIconTranslator}
           />
         </Table.Cell>

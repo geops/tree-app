@@ -20,17 +20,24 @@ import "./global.css";
 
 import type { AppProps } from "next/app";
 
-const Map = dynamic(() => import("../components/Map"), {
-  loading: ({ error, isLoading }) => {
-    if (error) {
-      console.error(error);
-      return <p>Error loading map...</p>;
-    }
-    if (isLoading) return <p>Loading...</p>;
-    return null;
+const Map = dynamic(
+  () => {
+    return import("../components/Map");
   },
-  ssr: false,
-});
+  {
+    loading: ({ error, isLoading }) => {
+      if (error) {
+        console.error(error);
+        return <p>Error loading map...</p>;
+      }
+      if (isLoading) {
+        return <p>Loading...</p>;
+      }
+      return null;
+    },
+    ssr: false,
+  },
+);
 
 interface SWMessage {
   type: "CACHE_READY";
@@ -49,15 +56,19 @@ const useServiceWorker = () => {
             registration.installing.addEventListener("statechange", () => {
               if (registration.waiting) {
                 toast.custom(
-                  (tst) => (
-                    <TreeToast
-                      duration={40}
-                      id="update"
-                      instance={tst}
-                      message={t("offline.update")}
-                      onClick={() => window.location.reload()}
-                    />
-                  ),
+                  (tst) => {
+                    return (
+                      <TreeToast
+                        duration={40}
+                        id="update"
+                        instance={tst}
+                        message={t("offline.update")}
+                        onClick={() => {
+                          return window.location.reload();
+                        }}
+                      />
+                    );
+                  },
                   {
                     duration: Infinity,
                     id: "update",
@@ -72,13 +83,15 @@ const useServiceWorker = () => {
       const messageHandler = (event: MessageEvent<SWMessage>) => {
         if (event.data?.type === "CACHE_READY") {
           toast.custom(
-            (tst) => (
-              <TreeToast
-                id="success"
-                instance={tst}
-                message={t("offline.success")}
-              />
-            ),
+            (tst) => {
+              return (
+                <TreeToast
+                  id="success"
+                  instance={tst}
+                  message={t("offline.success")}
+                />
+              );
+            },
             {
               duration: Infinity,
               id: "success",
@@ -104,15 +117,16 @@ function useRedirectOnMobile() {
   const redirected = useRef(false);
 
   useEffect(() => {
-    if (redirected.current) return;
+    if (redirected.current) {
+      return;
+    }
     if (isMobile && "mp" in router.query) {
       redirected.current = true;
 
       const flatQuery = Object.fromEntries(
-        Object.entries(router.query).map(([key, value]) => [
-          key,
-          Array.isArray(value) ? value[0] : (value ?? ""),
-        ]),
+        Object.entries(router.query).map(([key, value]) => {
+          return [key, Array.isArray(value) ? value[0] : (value ?? "")];
+        }),
       );
 
       const query = new URLSearchParams(flatQuery).toString();

@@ -7,7 +7,6 @@ import getSortedTreeTypes from "../getSortedTreeTypes";
 import {
   getScenarioButtonContent,
   getScenarios,
-  LocationSubset,
 } from "../projectionResultUtils";
 
 import {
@@ -22,6 +21,8 @@ import type { AltitudinalZone, TreeType } from "@geops/tree-lib/types";
 
 import type { TreeAppLanguage } from "@/i18n/i18next";
 import type { Location, ProjectionMode, ProjectionResult } from "@/store";
+
+import type { LocationSubset } from "../projectionResultUtils";
 
 export interface ScenarioColumn {
   dominantTypes: TreeType[];
@@ -67,7 +68,9 @@ export function writeScenariosTable(
   projectionMode: ProjectionMode,
   latinActive: boolean,
   language: TreeAppLanguage,
-  t: (key: string) => string = (key) => key,
+  t: (key: string) => string = (key) => {
+    return key;
+  },
 ) {
   const columns = getScenarios<null | ScenarioColumn>(
     location,
@@ -79,7 +82,9 @@ export function writeScenariosTable(
   );
   const columnWidth = PAGE_WIDTH_DXA / (columns.length + 1);
   return new Table({
-    columnWidths: [1, ...columns].map(() => columnWidth),
+    columnWidths: [1, ...columns].map(() => {
+      return columnWidth;
+    }),
     // pageBreakBefore: true,
     rows: [
       // Headers
@@ -90,23 +95,22 @@ export function writeScenariosTable(
             children: [],
             margins: cellPadding,
           }),
-          ...columns.map(
-            (column) =>
-              new TableCell({
-                borders: darkBorder,
-                children: [
-                  new Paragraph({
-                    style: "main-20-bold",
-                    text: column?.header,
-                  }),
-                  new Paragraph({
-                    style: "main-20",
-                    text: column?.subHeader,
-                  }),
-                ],
-                margins: cellPadding,
-              }),
-          ),
+          ...columns.map((column) => {
+            return new TableCell({
+              borders: darkBorder,
+              children: [
+                new Paragraph({
+                  style: "main-20-bold",
+                  text: column?.header,
+                }),
+                new Paragraph({
+                  style: "main-20",
+                  text: column?.subHeader,
+                }),
+              ],
+              margins: cellPadding,
+            });
+          }),
         ],
         tableHeader: true,
       }),
@@ -118,14 +122,14 @@ export function writeScenariosTable(
             "main-20-bold",
             darkBorder,
           ),
-          ...columns.map((column) =>
-            getScenariosTableCell(
+          ...columns.map((column) => {
+            return getScenariosTableCell(
               column?.dominantTypes.reduce(
                 treeTypesReducer(latinActive ? "la" : language),
                 "",
               ) ?? "",
-            ),
-          ),
+            );
+          }),
         ],
       }),
       // Important forest types
@@ -136,14 +140,14 @@ export function writeScenariosTable(
             "main-20-bold",
             darkBorder,
           ),
-          ...columns.map((column) =>
-            getScenariosTableCell(
+          ...columns.map((column) => {
+            return getScenariosTableCell(
               column?.importantTypes.reduce(
                 treeTypesReducer(latinActive ? "la" : language),
                 "",
               ) ?? "",
-            ),
-          ),
+            );
+          }),
         ],
       }),
       // Other forest types
@@ -154,14 +158,14 @@ export function writeScenariosTable(
             "main-20-bold",
             darkBorder,
           ),
-          ...columns.map((column) =>
-            getScenariosTableCell(
+          ...columns.map((column) => {
+            return getScenariosTableCell(
               column?.otherTypes.reduce(
                 treeTypesReducer(latinActive ? "la" : language),
                 "",
               ) ?? "",
-            ),
-          ),
+            );
+          }),
         ],
       }),
     ],

@@ -22,9 +22,9 @@ function getSortedTreeTypes(
     return treeInfo ?? null;
   });
 
-  return (treeInfos ?? [])
-    .filter(Boolean)
-    .sort((a, b) => Number(a.nonresident) - Number(b.nonresident));
+  return (treeInfos ?? []).filter(Boolean).sort((a, b) => {
+    return Number(a.nonresident) - Number(b.nonresident);
+  });
 }
 
 export default getSortedTreeTypes;

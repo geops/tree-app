@@ -1,14 +1,19 @@
-import { LuForestType } from "@geops/tree-lib/types";
 import { useMemo } from "react";
 
 import { label, medium, often } from "../styles";
 
-import { getTilleringTreeTypes, TilleringRow } from "./getTilleringTreeTypes";
+import { getTilleringTreeTypes } from "./getTilleringTreeTypes";
+
+import type { LuForestType } from "@geops/tree-lib/types";
+
+import type { TilleringRow } from "./getTilleringTreeTypes";
 
 const mediumSecondary = "fill-[#a5bae1] stroke-[#a5bae1]";
 const oftenSecondary = "fill-[#254185] stroke-[#254185]";
 
-export const getRowWidth = (value: null | number) => (value ?? 0) * 2.5;
+export const getRowWidth = (value: null | number) => {
+  return (value ?? 0) * 2.5;
+};
 
 const renderRow = (row: TilleringRow, index: number) => {
   const barPadding = 1.6;
@@ -20,14 +25,14 @@ const renderRow = (row: TilleringRow, index: number) => {
       <rect
         className={medium}
         height={barHeight - barPadding}
-        width={getRowWidth(row.naturalForest?.[1] as unknown as number)}
+        width={getRowWidth(row.naturalForest?.[1])}
         x="40"
         y={barY}
       />
       <rect
         className={often}
         height={barHeight - barPadding}
-        width={getRowWidth(row.naturalForest?.[0] as unknown as number)}
+        width={getRowWidth(row.naturalForest?.[0])}
         x="40"
         y={barY}
       />
@@ -35,7 +40,7 @@ const renderRow = (row: TilleringRow, index: number) => {
         <rect
           className={mediumSecondary}
           height={barHeight - barPadding}
-          width={getRowWidth(row.farmForest[1] as unknown as number)}
+          width={getRowWidth(row.farmForest[1])}
           x="40"
           y={barY + 10}
         />
@@ -44,7 +49,7 @@ const renderRow = (row: TilleringRow, index: number) => {
         <rect
           className={oftenSecondary}
           height={barHeight - barPadding}
-          width={getRowWidth(row.farmForest[0] as unknown as number)}
+          width={getRowWidth(row.farmForest[0])}
           x="40"
           y={barY + 10}
         />
@@ -106,7 +111,9 @@ export function TilleringGrid({ height }: { height: number }) {
 }
 
 function Tillering({ data }: { data: LuForestType["tillering"] }) {
-  const rows = useMemo(() => getTilleringTreeTypes(data), [data]);
+  const rows = useMemo(() => {
+    return getTilleringTreeTypes(data);
+  }, [data]);
 
   if (!rows.length) {
     return null;
@@ -122,7 +129,9 @@ function Tillering({ data }: { data: LuForestType["tillering"] }) {
       x="0"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {rows.map((row, index) => renderRow(row, index))}
+      {rows.map((row, index) => {
+        return renderRow(row, index);
+      })}
       <TilleringGrid height={gridHeight} />
       <text
         className={label}

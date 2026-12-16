@@ -64,61 +64,67 @@ function Ecogram({ data }: { data: EcogramType[] }) {
             y2="800"
           />
           {data
-            .sort((a, b) => a.z - b.z)
-            .map(({ a, foresttypes, h, ox, oy, r, w, x, y }) => (
-              <>
-                <rect
-                  className={`stroke pointer-events-none cursor-pointer fill-[#999] stroke-white stroke-2 ${a && "pointer-events-auto fill-primary-500 hover:fill-primary-200"}`}
-                  data-tooltip-id="ecogram-popup"
-                  height={h}
-                  onClick={() =>
-                    setPopup({
-                      forestTypes: foresttypes,
-                      id: `ecogram-popup-${foresttypes.toString()}`,
+            .sort((a, b) => {
+              return a.z - b.z;
+            })
+            .map(({ a, foresttypes, h, ox, oy, r, w, x, y }) => {
+              return (
+                <>
+                  <rect
+                    className={`stroke pointer-events-none cursor-pointer fill-[#999] stroke-white stroke-2 ${a && "pointer-events-auto fill-primary-500 hover:fill-primary-200"}`}
+                    data-tooltip-id="ecogram-popup"
+                    height={h}
+                    onClick={() => {
+                      return setPopup({
+                        forestTypes: foresttypes,
+                        id: `ecogram-popup-${foresttypes.toString()}`,
+                      });
+                    }}
+                    rx="5"
+                    ry="5"
+                    width={w}
+                    x={x}
+                    y={y}
+                  />
+                  {(r ?? ox ?? oy) ? (
+                    [...new Array(r)].map((_, i) => {
+                      return (
+                        <text
+                          className={classNameButtonText}
+                          key={i}
+                          x={ox ? x + w / 2 + ox * 10 : x + w / 2}
+                          y={
+                            y +
+                            h / 2 -
+                            (r ? 20 * r : 0) +
+                            35 * (i + 1) -
+                            (oy ? 35 * oy : 0)
+                          }
+                        >
+                          {foresttypes
+                            .slice(
+                              Math.floor(foresttypes.length / (r ?? 1)) * i,
+                              i + 1 === r
+                                ? foresttypes.length
+                                : Math.floor(foresttypes.length / (r ?? 1)) *
+                                    (i + 1),
+                            )
+                            .join(" ")}
+                        </text>
+                      );
                     })
-                  }
-                  rx="5"
-                  ry="5"
-                  width={w}
-                  x={x}
-                  y={y}
-                />
-                {(r ?? ox ?? oy) ? (
-                  [...new Array(r)].map((_, i) => (
+                  ) : (
                     <text
                       className={classNameButtonText}
-                      key={i}
-                      x={ox ? x + w / 2 + ox * 10 : x + w / 2}
-                      y={
-                        y +
-                        h / 2 -
-                        (r ? 20 * r : 0) +
-                        35 * (i + 1) -
-                        (oy ? 35 * oy : 0)
-                      }
+                      x={x + w / 2}
+                      y={y + h / 2 + 10}
                     >
-                      {foresttypes
-                        .slice(
-                          Math.floor(foresttypes.length / (r ?? 1)) * i,
-                          i + 1 === r
-                            ? foresttypes.length
-                            : Math.floor(foresttypes.length / (r ?? 1)) *
-                                (i + 1),
-                        )
-                        .join(" ")}
+                      {foresttypes.join(" ")}
                     </text>
-                  ))
-                ) : (
-                  <text
-                    className={classNameButtonText}
-                    x={x + w / 2}
-                    y={y + h / 2 + 10}
-                  >
-                    {foresttypes.join(" ")}
-                  </text>
-                )}
-              </>
-            ))}
+                  )}
+                </>
+              );
+            })}
           <rect
             className="pointer-events-none fill-transparent stroke-[#999999] stroke-2"
             height={1000}

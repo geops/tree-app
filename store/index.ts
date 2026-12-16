@@ -1,6 +1,5 @@
 "use client";
 
-import TreeClient from "@geops/tree-lib";
 import { create } from "zustand";
 
 import getIsAz from "@/utils/getIsAzLayer";
@@ -11,6 +10,7 @@ import syncWithQueryString from "./middleware/querySync";
 import runProject from "./middleware/runProject";
 import initialState, { emptyFormLocation, getFormLocation } from "./utils";
 
+import type TreeClient from "@geops/tree-lib";
 import type {
   ForestType,
   Location as FormLocation,
@@ -25,12 +25,14 @@ import type { TreeAppProfile } from "@/utils/types/definitions";
 
 interface LocationCantonal {
   forestType: string;
+  forestType_ag?: string;
   forestType_bl?: string;
   forestType_ch?: string;
   forestType_lu?: string;
   forestType_so?: string;
   forestType_vd?: string;
   info?: ForestType;
+  info_ag?: string;
   info_bl?: string;
   info_ch?: string;
   info_lu?: string;
@@ -71,7 +73,6 @@ export interface AppStore {
   mapLayers: string[];
   mapLocation: Location;
   mapView: string;
-  profiles: string[];
   projectionMode: ProjectionMode;
   projectionResult: ProjectionResult;
   selectedFeature: FeatureLike | undefined;
@@ -120,28 +121,33 @@ const useStore = create<AppStore>(
       return {
         ...initialState,
         consentGiven: lsConsentGiven,
-        setActiveProfile: (data) =>
-          set(() => {
+        setActiveProfile: (data) => {
+          return set(() => {
             window?.localStorage.setItem("tree.profile", data);
             return {
               activeProfile: data,
             };
-          }),
+          });
+        },
         setConsentGiven: (data) => {
           window?.localStorage.setItem(
             "tree.consentGiven",
             data ? "true" : "false",
           );
-          set(() => ({ consentGiven: data }));
+          set(() => {
+            return { consentGiven: data };
+          });
         },
         setForestTypeComparison: (data, openModal = true) => {
           if (data?.length > 4) {
             data.splice(3, 1);
           }
-          set((state: AppStore) => ({
-            forestTypeComparison: data,
-            forestTypeModal: data && openModal ? "c" : state.forestTypeModal,
-          }));
+          set((state: AppStore) => {
+            return {
+              forestTypeComparison: data,
+              forestTypeModal: data && openModal ? "c" : state.forestTypeModal,
+            };
+          });
         },
         setForestTypeDescription: (data, openModal = true) => {
           set((state: AppStore) => {
@@ -152,24 +158,47 @@ const useStore = create<AppStore>(
             };
           });
         },
-        setForestTypeModal: (data) => set(() => ({ forestTypeModal: data })),
-        setFormLocation: (data, projectionMode) =>
-          set((state: AppStore) => {
+        setForestTypeModal: (data) => {
+          return set(() => {
+            return { forestTypeModal: data };
+          });
+        },
+        setFormLocation: (data, projectionMode) => {
+          return set((state: AppStore) => {
             const formLocation = getFormLocation(state, data);
             return {
               formLocation,
               projectionMode: projectionMode ?? state.projectionMode,
             };
-          }),
-        setFuture: (data) => set(() => ({ future: data })),
-        setLatinActive: (data) => set(() => ({ latinActive: data })),
-        setLocation: (data) => set(() => ({ location: data })),
-        setLocationResult: (data) => set(() => ({ locationResult: data })),
+          });
+        },
+        setFuture: (data) => {
+          return set(() => {
+            return { future: data };
+          });
+        },
+        setLatinActive: (data) => {
+          return set(() => {
+            return { latinActive: data };
+          });
+        },
+        setLocation: (data) => {
+          return set(() => {
+            return { location: data };
+          });
+        },
+        setLocationResult: (data) => {
+          return set(() => {
+            return { locationResult: data };
+          });
+        },
         setMapLayers: (data: string[]) => {
-          const azLayer = data.find((id) => getIsAz(id));
-          set(() =>
-            azLayer ? { azLayer, mapLayers: data } : { mapLayers: data },
-          );
+          const azLayer = data.find((id) => {
+            return getIsAz(id);
+          });
+          set(() => {
+            return azLayer ? { azLayer, mapLayers: data } : { mapLayers: data };
+          });
         },
         setMapLocation: (
           data,
@@ -198,26 +227,49 @@ const useStore = create<AppStore>(
             };
           });
         },
-        setMapView: (data) => set(() => ({ mapView: data })),
-        setProjectionMode: (data) => set(() => ({ projectionMode: data })),
-        setProjectionResult: (data) => set(() => ({ projectionResult: data })),
-        setSelectedFeature: (data) => {
-          set(() => ({ selectedFeature: data }));
+        setMapView: (data) => {
+          return set(() => {
+            return { mapView: data };
+          });
         },
-        setTargetAltitudinalZone: (data) =>
-          set(() => ({ targetAltitudinalZone: data })),
+        setProjectionMode: (data) => {
+          return set(() => {
+            return { projectionMode: data };
+          });
+        },
+        setProjectionResult: (data) => {
+          return set(() => {
+            return { projectionResult: data };
+          });
+        },
+        setSelectedFeature: (data) => {
+          set(() => {
+            return { selectedFeature: data };
+          });
+        },
+        setTargetAltitudinalZone: (data) => {
+          return set(() => {
+            return { targetAltitudinalZone: data };
+          });
+        },
         setTreeClient: (data) => {
-          set(() => ({ treeClient: data }));
+          set(() => {
+            return { treeClient: data };
+          });
         },
         setUserLocations: (data) => {
-          set(() => ({ userLocations: data }));
+          set(() => {
+            return { userLocations: data };
+          });
         },
         setWelcomeModalOpen: (data) => {
           window?.localStorage.setItem(
             "tree.welcomeModal",
             data ? "open" : "close",
           );
-          set(() => ({ welcomeModalOpen: data }));
+          set(() => {
+            return { welcomeModalOpen: data };
+          });
         },
       };
     }),

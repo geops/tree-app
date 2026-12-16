@@ -1,4 +1,3 @@
-/* eslint-disable import/no-extraneous-dependencies */
 const path = require("path");
 const fs = require("fs").promises;
 const parse = require("csv-parse/lib/sync");
@@ -7,7 +6,6 @@ const set = require("lodash.set");
 const de = {};
 const fr = {};
 
-// eslint-disable-next-line func-names
 (async function () {
   const data = await fs.readFile(path.join(__dirname, "translations.csv"));
   const records = parse(data);

@@ -16,10 +16,18 @@ import type { Scenario } from "@/components/ProjectionResult/Scenarios";
 import type { TreeAppLanguage } from "@/i18n/i18next";
 
 function Projection() {
-  const location = useStore((state) => state.location);
-  const projectionResult = useStore((state) => state.projectionResult);
-  const mapLocation = useStore((state) => state.mapLocation);
-  const projectionMode = useStore((state) => state.projectionMode);
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const projectionResult = useStore((state) => {
+    return state.projectionResult;
+  });
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
   const { i18n, t } = useTranslation();
 
   const AZToday = reduceHochmontanAz(
@@ -36,21 +44,21 @@ function Projection() {
     (projectionMode === "m" && mapLocation.coordinate) ||
     projectionMode === "f";
 
-  const scenarios = useMemo(
-    () =>
-      getScenarios<Scenario>(
-        location,
-        projectionMode,
-        projectionResult,
-        i18n.language as TreeAppLanguage,
-        t,
-        (scenario, projection) => ({
+  const scenarios = useMemo(() => {
+    return getScenarios<Scenario>(
+      location,
+      projectionMode,
+      projectionResult,
+      i18n.language as TreeAppLanguage,
+      t,
+      (scenario, projection) => {
+        return {
           name: scenario,
           projection: projection,
-        }),
-      ),
-    [i18n.language, location, projectionMode, projectionResult, t],
-  );
+        };
+      },
+    );
+  }, [i18n.language, location, projectionMode, projectionResult, t]);
   const foundProjection =
     location.altitudinalZone && (sameAltitudinalZone || scenarios.length > 2);
 

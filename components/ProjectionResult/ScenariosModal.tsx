@@ -50,8 +50,12 @@ const getGridCols = (scenariosLength: number) => {
 
 function ScenariosDesktop({ scenarios }: { scenarios: Scenario[] }) {
   const { t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
-  const treeClient = useStore((state) => state.treeClient);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   const cells: {
     dominant: React.ReactNode[];
     headers: React.ReactNode[];
@@ -152,8 +156,12 @@ function ScenariosDesktop({ scenarios }: { scenarios: Scenario[] }) {
 
 function ScenariosMobile({ scenarios }: { scenarios: Scenario[] }) {
   const { t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
-  const treeClient = useStore((state) => state.treeClient);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
 
   return (
     <div className="flex flex-col gap-4 p-2 text-lg">
