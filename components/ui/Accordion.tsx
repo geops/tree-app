@@ -1,5 +1,7 @@
 import { ChevronRightIcon } from "@heroicons/react/20/solid";
-import { ReactElement, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import type { ReactElement } from "react";
 
 interface AccordionItem {
   content: ReactElement | ReactElement[];
@@ -16,7 +18,9 @@ let scrollTimeout: NodeJS.Timeout;
 
 function useAccordionItems(items: AccordionItem[]) {
   const [disclosures, setDisclosures] = useState<AccordionItem[]>(
-    items.map((item) => ({ ...item, isOpen: false })),
+    items.map((item) => {
+      return { ...item, isOpen: false };
+    }),
   );
   const [openKey, setOpenKey] = useState<null | number | string>(null);
 
@@ -65,8 +69,12 @@ function Accordion({ items, scrollInoView = false }: AccordionProps) {
             <button
               aria-expanded={isOpen}
               className={`group grid h-12 w-full grid-cols-[20px,_auto] items-center gap-5 font-bold ${isOpen ? "opacity-100" : "opacity-40"} text-start transition-opacity hover:opacity-100`}
-              onClick={() => setOpenKey(isOpen ? null : key)}
-              ref={(el) => void (contentRefs.current[key] = el)}
+              onClick={() => {
+                return setOpenKey(isOpen ? null : key);
+              }}
+              ref={(el) => {
+                return void (contentRefs.current[key] = el);
+              }}
             >
               <ChevronRightIcon
                 className={`${isOpen ? "rotate-90 transform" : ""} h-5 w-5`}

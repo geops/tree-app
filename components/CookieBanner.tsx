@@ -11,13 +11,11 @@ const CookieBanner = () => {
   const { i18n } = useTranslation();
   const [lsValue, setLsValue] = useLocalStorage("tree.consentGiven", "false");
 
-  const link = useMemo(
-    () =>
-      i18n.language === "fr"
-        ? "https://www.wsl.ch/fr/a-propos-du-wsl/conditions-dutilisation.html"
-        : "https://www.wsl.ch/de/ueber-die-wsl/rechtliches.html",
-    [i18n.language],
-  );
+  const link = useMemo(() => {
+    return i18n.language === "fr"
+      ? "https://www.wsl.ch/fr/a-propos-du-wsl/conditions-dutilisation.html"
+      : "https://www.wsl.ch/de/ueber-die-wsl/rechtliches.html";
+  }, [i18n.language]);
 
   return lsValue !== "true"
     ? createPortal(
@@ -37,7 +35,9 @@ const CookieBanner = () => {
           <Button
             className="ml-2 border-2 border-white !bg-zinc-900 text-white hover:border-white hover:!bg-zinc-600 hover:bg-zinc-700 hover:text-white"
             data-cypress="cookie-consent-ok-btn"
-            onClick={() => setLsValue("true")}
+            onClick={() => {
+              return setLsValue("true");
+            }}
             variant="outlined"
           >
             OK

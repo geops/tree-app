@@ -12,20 +12,33 @@ import type { DropdownOption } from "../ui/Dropdown";
 
 function TransitionFields() {
   const { t } = useTranslation();
-  const location = useStore((state) => state.location);
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const projectionMode = useStore((state) => state.projectionMode);
-  const mapLocation = useStore((state) => state.mapLocation);
-  const formLocation = useStore((state) => state.formLocation);
-  const { options: opts } = useStore((state) =>
-    state.projectionMode === "m"
+  const location = useStore((state) => {
+    return state.location;
+  });
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const { options: opts } = useStore((state) => {
+    return state.projectionMode === "m"
       ? state.projectionResult?.extreme
-      : state.projectionResult.form,
-  );
+      : state.projectionResult.form;
+  });
 
-  if (!location.transition) return null;
-  if (!opts.transitionForestType?.length && !opts.forestType?.length)
+  if (!location.transition) {
     return null;
+  }
+  if (!opts.transitionForestType?.length && !opts.forestType?.length) {
+    return null;
+  }
 
   return (
     <div className="w-full rounded border border-gray-200 p-4">

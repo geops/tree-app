@@ -43,8 +43,12 @@ const writeLocationTable = async (
     : null;
   const terrainImageBlob = terrainImagePath
     ? await fetch(terrainImagePath)
-        .then((response) => response.blob())
-        .then((blob) => blob.arrayBuffer())
+        .then((response) => {
+          return response.blob();
+        })
+        .then((blob) => {
+          return blob.arrayBuffer();
+        })
     : null;
   const imageWidth = terrainImageHtml ? terrainImageHtml.width / 3 : 0;
   const imageHeight = terrainImageHtml ? terrainImageHtml.height / 3 : 0;
@@ -72,7 +76,9 @@ const writeLocationTable = async (
     ]),
     getLocationTableRow(
       `${t("lu.forestType.tilleringFirwood")} min (opt)`,
-      data.tilleringfirwood.every((val) => !val)
+      data.tilleringfirwood.every((val) => {
+        return !val;
+      })
         ? "-"
         : `${data.tilleringfirwood[0]}${
             data.tilleringfirwood[1] ? ` (${data.tilleringfirwood[1]})` : ""

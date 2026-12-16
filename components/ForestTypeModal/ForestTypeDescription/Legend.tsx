@@ -22,7 +22,9 @@ function Legend({
       <div
         className="flex items-center justify-between"
         style={{
-          maxWidth: [rare, medium, often].some((val) => val === false)
+          maxWidth: [rare, medium, often].some((val) => {
+            return val === false;
+          })
             ? 250
             : 400,
         }}

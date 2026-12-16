@@ -1,13 +1,14 @@
 import { version as treeLibVersion } from "../package.json";
 
 import TreeClient from "./TreeClient/index";
-import { CantonalMappings } from "./types";
 import helpers from "./utils";
 import {
   primaryProjectionFields as primary,
   secondaryProjectionFields as secondary,
 } from "./utils";
 import mappings from "./utils/mappings";
+
+import type { CantonalMappings } from "./types";
 
 const {
   reduceHochmontanAz: reduceHochmontanAzHelper,
@@ -16,8 +17,7 @@ const {
   safeJsonParse: jsonParseHelper,
 } = helpers;
 
-export const profiles = ["bl", "ch", "lu", "so", "vd"] as const;
-
+export const profiles = ["ag", "bl", "ch", "lu", "so", "vd"];
 export const version = treeLibVersion;
 export const safeJsonParse = jsonParseHelper;
 export const reduceHochmontanAz = reduceHochmontanAzHelper;

@@ -5,8 +5,12 @@ import MapIcon from "./icons/MapIcon";
 import ButtonGroup from "./ui/ButtonGroup";
 
 function ProjectionsModeSwitcher({ className = "" }: { className?: string }) {
-  const projectionMode = useStore((state) => state.projectionMode);
-  const setProjectionMode = useStore((state) => state.setProjectionMode);
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const setProjectionMode = useStore((state) => {
+    return state.setProjectionMode;
+  });
 
   return (
     <ButtonGroup
@@ -16,13 +20,17 @@ function ProjectionsModeSwitcher({ className = "" }: { className?: string }) {
           active: projectionMode === "m",
           className: "px-4",
           label: <MapIcon className="h-6 w-8" />,
-          onClick: () => setProjectionMode("m"),
+          onClick: () => {
+            return setProjectionMode("m");
+          },
         },
         {
           active: projectionMode === "f",
           className: "px-4",
           label: <ManualIcon className="h-6 w-8" />,
-          onClick: () => setProjectionMode("f"),
+          onClick: () => {
+            return setProjectionMode("f");
+          },
         },
       ]}
     />

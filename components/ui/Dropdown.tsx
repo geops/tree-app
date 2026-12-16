@@ -24,9 +24,9 @@ interface MultiValueLabelProps
 function MultiValueLabel(props: MultiValueLabelProps) {
   const { data, selectProps } = props;
   const options = selectProps?.options as DropdownOption[];
-  const label: React.ReactNode = options?.find(
-    (opt) => data?.value === opt?.value,
-  )?.label;
+  const label: React.ReactNode = options?.find((opt) => {
+    return data?.value === opt?.value;
+  })?.label;
 
   return (
     <components.MultiValueLabel {...props}>{label}</components.MultiValueLabel>
@@ -41,9 +41,9 @@ interface SingleValueLabelProps
 function SingleValue(props: SingleValueLabelProps) {
   const { data, selectProps } = props;
   const options = selectProps?.options as DropdownOption[];
-  const label: React.ReactNode = options?.find(
-    (opt) => data?.value === opt?.value,
-  )?.label;
+  const label: React.ReactNode = options?.find((opt) => {
+    return data?.value === opt?.value;
+  })?.label;
 
   return <components.SingleValue {...props}>{label}</components.SingleValue>;
 }
@@ -56,7 +56,9 @@ export type DropdownProps<T> = {
 } & ReactSelectProps<T>;
 
 export const DROPDOWN_CLASSNAMES = {
-  clearIndicator: () => "cursor-pointer",
+  clearIndicator: () => {
+    return "cursor-pointer";
+  },
   control: (state: {
     isDisabled: boolean;
     isFocused: boolean;
@@ -72,18 +74,26 @@ export const DROPDOWN_CLASSNAMES = {
     const { selectProps } = props;
     return `cursor-pointer ${selectProps.menuIsOpen ? "rotate-180" : ""}`;
   },
-  indicatorContainer: () => "bg-red",
-  input: () => "text-black",
+  indicatorContainer: () => {
+    return "bg-red";
+  },
+  input: () => {
+    return "text-black";
+  },
   menu: ({ placement }: { placement: "bottom" | "top" }) => {
     const topClasses = "pb-2 mb-[-8px] rounded-b-none border-b-0";
     const bottomClasses = "pt-2 mt-[-8px] rounded-t-none border-t-0";
     return `border-2 border-primary-200 bg-white rounded-lg !z-[999] bg-white cursor-auto ${placement === "top" ? topClasses : bottomClasses} overflow-hidden`;
   },
-  multiValue: () => "bg-gray-100 rounded items-center py-0.5 pl-2 pr-1 gap-1.5",
+  multiValue: () => {
+    return "bg-gray-100 rounded items-center py-0.5 pl-2 pr-1 gap-1.5";
+  },
   option: (state: { isFocused: boolean; isSelected: boolean }) => {
     return `px-4 py-2 hover:bg-gray-100 ${state.isSelected ? "font-bold" : ""} ${state.isFocused ? "bg-gray-100" : ""}`;
   },
-  placeholder: () => "text-gray-400",
+  placeholder: () => {
+    return "text-gray-400";
+  },
   valueContainer: () => {
     return "gap-2 text-primary-500";
   },
@@ -91,8 +101,12 @@ export const DROPDOWN_CLASSNAMES = {
 
 export function getDropdownClassNames(className = "") {
   return {
-    container: () => className,
-    menuPortal: () => `!z-[999] ${className}`,
+    container: () => {
+      return className;
+    },
+    menuPortal: () => {
+      return `!z-[999] ${className}`;
+    },
     ...DROPDOWN_CLASSNAMES,
   };
 }

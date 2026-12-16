@@ -13,7 +13,9 @@ function Checkbox({
   colorCheckmark = "",
   key,
   label,
-  onChange = () => null,
+  onChange = () => {
+    return null;
+  },
 }: {
   checked: boolean;
   className?: string;

@@ -11,8 +11,12 @@ import type { DropdownOption } from "../ui/Dropdown";
 
 function CarbonateField() {
   const { t } = useTranslation();
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
   const options = useTranslatedOptions("yesNoUnknown");
 
   return (
@@ -26,7 +30,9 @@ function CarbonateField() {
           });
         }}
         options={options}
-        value={options.find((opt) => opt.value === formLocation?.carbonateFine)}
+        value={options.find((opt) => {
+          return opt.value === formLocation?.carbonateFine;
+        })}
       />
       <br />
       <Dropdown
@@ -38,7 +44,9 @@ function CarbonateField() {
           });
         }}
         options={options}
-        value={options.find((opt) => opt.value === formLocation?.carbonateRock)}
+        value={options.find((opt) => {
+          return opt.value === formLocation?.carbonateRock;
+        })}
       />
     </>
   );

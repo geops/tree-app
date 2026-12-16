@@ -1,6 +1,6 @@
-import { QueryExecResult } from "sql.js";
-
 import safeJsonParse from "./safeJsonParse";
+
+import type { QueryExecResult } from "sql.js";
 
 function parseQueryResult<T>(queryResponse: QueryExecResult[]): T[] {
   const result = queryResponse?.[0];
@@ -11,18 +11,20 @@ function parseQueryResult<T>(queryResponse: QueryExecResult[]): T[] {
 
   const { columns, values } = result;
 
-  return values.map((entry) =>
-    columns.reduce((acc, column, idx) => {
+  return values.map((entry) => {
+    return columns.reduce((acc, column, idx) => {
       const raw = entry[idx];
       const value = safeJsonParse(raw);
 
       const isStringToNumber =
         typeof raw === "string" && typeof value === "number";
 
-      acc[column as keyof T] = (isStringToNumber ? `${value}` : value) as T[keyof T];
+      acc[column as keyof T] = (
+        isStringToNumber ? `${value}` : value
+      ) as T[keyof T];
       return acc;
-    }, {} as T)
-  );
+    }, {} as T);
+  });
 }
 
 export default parseQueryResult;

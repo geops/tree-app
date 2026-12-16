@@ -78,7 +78,9 @@ export function getScenarios<T>(
     location: LocationSubset,
     language: TreeAppLanguage,
     t: Translate,
-  ) => null | T = () => null,
+  ) => null | T = () => {
+    return null;
+  },
 ): T[] {
   const scenarios: T[] = [];
   if (projectionMode === "f" && projectionResult.form.projections) {

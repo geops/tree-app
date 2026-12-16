@@ -1,13 +1,15 @@
-import { ProjectionLike, transform } from "ol/proj";
+import { transform } from "ol/proj";
 import View from "ol/View";
 import { useContext, useEffect } from "react";
-// import { useDispatch, useSelector } from 'react-redux';
 
 import useStore from "@/store";
+// import { useDispatch, useSelector } from 'react-redux';
 
 import { EPSG2056 } from "../map/projection";
 
 import { MapContext } from "./spatial/components/Map";
+
+import type { ProjectionLike } from "ol/proj";
 // import { setMapView } from '../store/actions';
 
 const getMapViewString = (view: View) => {
@@ -20,7 +22,9 @@ const getMapViewString = (view: View) => {
   return [zoom, Math.round(lon), Math.round(lat)].join("|");
 };
 const parseMapViewString = (mapViewString: string) => {
-  const [zoom, lon, lat] = mapViewString.split("|").map((i) => parseInt(i, 10));
+  const [zoom, lon, lat] = mapViewString.split("|").map((i) => {
+    return parseInt(i, 10);
+  });
   const center = transform([lon, lat], EPSG2056 as ProjectionLike, "EPSG:3857");
   return { center, zoom };
 };
@@ -43,7 +47,9 @@ function MapView() {
       minZoom,
       zoom,
     });
-    map?.on("moveend", () => setMapView(getMapViewString(view)));
+    map?.on("moveend", () => {
+      return setMapView(getMapViewString(view));
+    });
 
     map?.setView(view);
     // eslint-disable-next-line react-hooks/exhaustive-deps

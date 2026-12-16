@@ -23,7 +23,9 @@ export const viewport: Viewport = {
 function Layout({ children, map }: Props) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const treeClient = useStore((state) => state.treeClient);
+  const treeClient = useStore((state) => {
+    return state.treeClient;
+  });
   useLangOverride();
 
   return treeClient ? (

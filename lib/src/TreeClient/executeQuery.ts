@@ -1,6 +1,6 @@
 import parseQueryResult from "../utils/parseQueryResult";
 
-import TreeClient from "./index";
+import type TreeClient from "./index";
 
 function executeQuery<T>(
   this: TreeClient,
@@ -19,7 +19,9 @@ function executeQuery<T>(
     this.queryLogEntries.push(query);
   }
   try {
-    if (!db) throw new Error("Can't connect to database");
+    if (!db) {
+      throw new Error("Can't connect to database");
+    }
     const queryResult = db.exec(query);
     queryResponse.data = raw
       ? (queryResult as T[])

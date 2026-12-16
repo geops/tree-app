@@ -2,7 +2,9 @@ import { cantonalMappings } from "@geops/tree-lib";
 
 import type { TreeAppProfile } from "@geops/tree-lib/types";
 
-const getFirstLetterIndex = (string: string) => string.match(/\D/)?.index;
+const getFirstLetterIndex = (string: string) => {
+  return /\D/.exec(string)?.index;
+};
 
 /**
  * @param {string} code A valid forest type code
