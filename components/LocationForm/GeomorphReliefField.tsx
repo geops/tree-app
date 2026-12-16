@@ -6,12 +6,18 @@ import capitalize from "@/utils/capitalize";
 import useTranslatedOptions, {
   translationOptions,
 } from "../../utils/hooks/useTranslatedOptions";
-import Dropdown, { DropdownOption } from "../ui/Dropdown";
+import Dropdown from "../ui/Dropdown";
+
+import type { DropdownOption } from "../ui/Dropdown";
 
 function GeomorphReliefField() {
   const { t } = useTranslation();
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const formLocation = useStore((state) => state.formLocation);
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
   const optionsGeomorphology = useTranslatedOptions("geomorphology");
   const optionsReliefType = useTranslatedOptions("reliefType");
 
@@ -23,12 +29,16 @@ function GeomorphReliefField() {
         label={t("forestType.geomorphology.label")}
         onChange={(opts) => {
           const newValues = translationOptions.geomorphology.reduce(
-            (vals, key: string) => ({
-              ...vals,
-              [`geomorphology${capitalize(key)}`]: (
-                opts as DropdownOption[]
-              )?.some((opt) => opt.value === key),
-            }),
+            (vals, key: string) => {
+              return {
+                ...vals,
+                [`geomorphology${capitalize(key)}`]: (
+                  opts as DropdownOption[]
+                )?.some((opt) => {
+                  return opt.value === key;
+                }),
+              };
+            },
             {},
           );
           setFormLocation({
@@ -36,10 +46,11 @@ function GeomorphReliefField() {
           });
         }}
         options={optionsGeomorphology}
-        value={optionsGeomorphology.filter(
-          // @ts-expect-error dev
-          (opt) => formLocation[`geomorphology${capitalize(opt.value)}`],
-        )}
+        value={optionsGeomorphology.filter((opt) => {
+          return formLocation[
+            `geomorphology${capitalize(opt.value)}` as keyof typeof formLocation
+          ];
+        })}
       />
       <br />
       <Dropdown
@@ -48,12 +59,16 @@ function GeomorphReliefField() {
         label={t("forestType.reliefType.label")}
         onChange={(opts) => {
           const newValues = translationOptions.reliefType.reduce(
-            (vals, key: string) => ({
-              ...vals,
-              [`reliefType${capitalize(key)}`]: (
-                opts as DropdownOption[]
-              )?.some((opt) => opt.value === key),
-            }),
+            (vals, key: string) => {
+              return {
+                ...vals,
+                [`reliefType${capitalize(key)}`]: (
+                  opts as DropdownOption[]
+                )?.some((opt) => {
+                  return opt.value === key;
+                }),
+              };
+            },
             {},
           );
           setFormLocation({
@@ -61,10 +76,11 @@ function GeomorphReliefField() {
           });
         }}
         options={optionsReliefType}
-        value={optionsReliefType.filter(
-          // @ts-expect-error dev
-          (opt) => formLocation[`reliefType${capitalize(opt.value)}`],
-        )}
+        value={optionsReliefType.filter((opt) => {
+          return formLocation[
+            `reliefType${capitalize(opt.value)}` as keyof typeof formLocation
+          ];
+        })}
       />
     </>
   );

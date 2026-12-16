@@ -1,5 +1,3 @@
-import { CantonalMappings } from "../../types";
-
 import blRelief from "./blReliefMapping.js";
 import blTransition from "./blTransitionMapping.js";
 import blTreeTypes from "./blTreeTypesMapping.js";
@@ -10,6 +8,8 @@ import luTransition from "./luTransitionMapping.js";
 import luTreeTypes from "./luTreeTypesMapping.js";
 import luVegetation from "./luVegetationMapping.js";
 import vdAdditionalInfo from "./vdAdditionalInfoMapping.js";
+
+import type { CantonalMappings } from "../../types";
 
 const mappings: CantonalMappings = {
   bl: {

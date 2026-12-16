@@ -88,12 +88,19 @@ export default function InfoLucerne() {
       <h3>Vegetationstabelle</h3>
       <DataTable
         data={tableData}
-        getLabel={(index) => vegetationLabels[index]}
+        getLabel={(index) => {
+          return vegetationLabels[index];
+        }}
       />
       <br />
       <p>≠ 7: Unterscheidung zur Gesellschaft 7.</p>
       <h3>Bodentabelle</h3>
-      <DataTable data={tableData} getLabel={(index) => bodenLabels[index]} />
+      <DataTable
+        data={tableData}
+        getLabel={(index) => {
+          return bodenLabels[index];
+        }}
+      />
       <br />
       <p>
         Hinweis zur Streuauflage (L): Die Umschreibung bezieht sich auf den

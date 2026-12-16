@@ -2,7 +2,6 @@ import { DialogTitle } from "@headlessui/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TreeAppLanguage } from "@/i18n/i18next";
 import useStore from "@/store";
 
 import ProfileSelect from "../ProfileSelect";
@@ -18,17 +17,25 @@ import type {
   LuForestType,
 } from "@geops/tree-lib/types";
 
+import type { TreeAppLanguage } from "@/i18n/i18next";
+
 const modalModes = ["c", "d"];
 
 function ForestTypeModalTitle() {
   const { i18n } = useTranslation();
-  const tc = useStore((state) => state.treeClient);
-  const activeProfile = useStore((state) => state.activeProfile);
-  const forestTypeDescription = useStore(
-    (state) => state.forestTypeDescription,
-  );
+  const tc = useStore((state) => {
+    return state.treeClient;
+  });
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
+  const forestTypeDescription = useStore((state) => {
+    return state.forestTypeDescription;
+  });
   const title = useMemo(() => {
-    if (!forestTypeDescription) return "";
+    if (!forestTypeDescription) {
+      return "";
+    }
     let name = "";
     let latinName = "";
     if (activeProfile === "lu") {
@@ -77,13 +84,17 @@ function ForestTypeModalTitle() {
 
 function ForestTypeModal() {
   const { t } = useTranslation();
-  const forestTypeModal = useStore((state) => state.forestTypeModal);
-  const setForestTypeModal = useStore((state) => state.setForestTypeModal);
+  const forestTypeModal = useStore((state) => {
+    return state.forestTypeModal;
+  });
+  const setForestTypeModal = useStore((state) => {
+    return state.setForestTypeModal;
+  });
 
   return (
     <Modal
       body={
-        <div className="w-full">
+        <div className="w-full px-2">
           {forestTypeModal === "c" ? (
             <ForestTypeComparison />
           ) : (
@@ -93,8 +104,13 @@ function ForestTypeModal() {
       }
       footer={
         <div className="flex items-end justify-between gap-6 sm:justify-end">
-          <ProfileSelect portal={false} />
-          <Button onClick={() => setForestTypeModal("")} variant="secondary">
+          <ProfileSelect />
+          <Button
+            onClick={() => {
+              return setForestTypeModal("");
+            }}
+            variant="secondary"
+          >
             OK
           </Button>
         </div>
@@ -108,7 +124,9 @@ function ForestTypeModal() {
           <ForestTypeModalTitle />
         )
       }
-      onClose={() => setForestTypeModal("")}
+      onClose={() => {
+        return setForestTypeModal("");
+      }}
       open={modalModes.includes(forestTypeModal)}
       Trigger={null}
     />

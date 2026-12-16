@@ -1,7 +1,8 @@
-import { TreeAppProfile } from "../types";
 import { getProfilePrefix } from "../utils";
 
-import TreeClient from "./";
+import type { TreeAppProfile } from "../types";
+
+import type TreeClient from "./";
 
 export default function getForestTypeByCode<T>(
   this: TreeClient,

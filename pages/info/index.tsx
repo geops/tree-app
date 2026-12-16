@@ -22,7 +22,9 @@ import useStore from "@/store";
 
 function Info() {
   const { t } = useTranslation();
-  const activeProfile = useStore((state) => state.activeProfile);
+  const activeProfile = useStore((state) => {
+    return state.activeProfile;
+  });
   const infos = useMemo(() => {
     const items = [
       {
@@ -106,7 +108,9 @@ function Info() {
 
     if (activeProfile === "lu") {
       items.splice(
-        items.findIndex((item) => item.key === "info.language&profile") + 1,
+        items.findIndex((item) => {
+          return item.key === "info.language&profile";
+        }) + 1,
         0,
         {
           content: <InfoLucerne />,
@@ -118,7 +122,9 @@ function Info() {
 
     if (activeProfile === "bl") {
       items.splice(
-        items.findIndex((item) => item.key === "info.language&profile") + 1,
+        items.findIndex((item) => {
+          return item.key === "info.language&profile";
+        }) + 1,
         0,
         {
           content: <InfoBasel />,
@@ -130,7 +136,9 @@ function Info() {
 
     if (activeProfile === "so") {
       items.splice(
-        items.findIndex((item) => item.key === "info.language&profile") + 1,
+        items.findIndex((item) => {
+          return item.key === "info.language&profile";
+        }) + 1,
         0,
         {
           content: <InfoSolothurn />,

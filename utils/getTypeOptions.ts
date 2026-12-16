@@ -24,7 +24,9 @@ export const getCodeInFilter = (codes?: string[], quoteCodes = true) => {
     return undefined;
   }
 
-  const values = codes.map((code) => (quoteCodes ? `'${code}'` : `${code}`));
+  const values = codes.map((code) => {
+    return quoteCodes ? `'${code}'` : `${code}`;
+  });
   return { code: `IN (${values.join(", ")})` };
 };
 
@@ -48,7 +50,12 @@ export const getTypeOptions = <T extends TypeRecordWithCode, O>({
   );
 
   return (
-    rows?.filter((row) => codeSet.has(row.code)).map((row) => mapOption(row)) ??
-    []
+    rows
+      ?.filter((row) => {
+        return codeSet.has(row.code);
+      })
+      .map((row) => {
+        return mapOption(row);
+      }) ?? []
   );
 };

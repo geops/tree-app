@@ -10,14 +10,28 @@ import type { DropdownOption } from "../ui/Dropdown";
 
 function TargetAltitudinalZoneField() {
   const { t } = useTranslation();
-  const formLocation = useStore((state) => state.formLocation);
-  const mapLocation = useStore((state) => state.mapLocation);
-  const setFormLocation = useStore((state) => state.setFormLocation);
-  const projectionMode = useStore((state) => state.projectionMode);
-  const { options: opts } = useStore((state) => state.projectionResult.form);
+  const formLocation = useStore((state) => {
+    return state.formLocation;
+  });
+  const mapLocation = useStore((state) => {
+    return state.mapLocation;
+  });
+  const setFormLocation = useStore((state) => {
+    return state.setFormLocation;
+  });
+  const projectionMode = useStore((state) => {
+    return state.projectionMode;
+  });
+  const { options: opts } = useStore((state) => {
+    return state.projectionResult.form;
+  });
 
-  if (projectionMode === "m") return null;
-  if ((opts?.targetAltitudinalZone?.length ?? 0) < 1) return null;
+  if (projectionMode === "m") {
+    return null;
+  }
+  if ((opts?.targetAltitudinalZone?.length ?? 0) < 1) {
+    return null;
+  }
   return (
     <AltitudinalZoneField
       isClearable={

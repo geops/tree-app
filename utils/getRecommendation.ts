@@ -1,12 +1,13 @@
 import useStore from "@/store";
-import { Location, ProjectionMode, ProjectionResult } from "@/store";
+
+import type { Location, ProjectionMode, ProjectionResult } from "@/store";
 
 function getRecommendation(
   location: Location,
   projectionMode: ProjectionMode,
   projectionResult: ProjectionResult,
   future: boolean,
-  sameAltitudinalZone?: boolean | undefined,
+  sameAltitudinalZone?: boolean,
 ) {
   const { activeProfile, treeClient } = useStore.getState();
 
@@ -24,7 +25,7 @@ function getRecommendation(
   }
 
   try {
-    if ((projections && projections.length === 0) || sameAltitudinalZone) {
+    if (projections?.length === 0 || sameAltitudinalZone) {
       result = treeClient.recommend(
         location,
         [location],
